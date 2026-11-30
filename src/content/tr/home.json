@@ -35,6 +35,7 @@
       "flight": "Uçuş",
       "gate": "Kapı",
       "seat": "Koltuk",
+      "seatValue": "Business",
       "boarding": "Biniş",
       "boardingValue": "Şimdi",
       "classLabel": "Sınıf",

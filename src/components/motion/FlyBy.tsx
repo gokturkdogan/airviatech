@@ -2,11 +2,11 @@
 
 import { animate, onScroll } from "animejs";
 import { useEffect, useRef } from "react";
-import { JetSide } from "@/components/ui/JetSide";
+import Image from "next/image";
 import { prefersReducedMotion } from "./useInView";
 
 /**
- * An airliner that crosses the screen while this strip scrolls through the
+ * The AirviaTech 737 MAX that crosses the screen while this strip scrolls through the
  * viewport, trailing a soft contrail. Purely decorative, sits between sections.
  */
 export function FlyBy({
@@ -50,9 +50,17 @@ export function FlyBy({
           className={`h-[3px] w-[30vw] rounded-full ${
             rtl ? "bg-gradient-to-r from-white/50 to-transparent" : "bg-gradient-to-l from-white/50 to-transparent"
           } [.tone-light_&]:from-[#22284f]/25`}
-          style={{ marginTop: "0.4%" }}
+          style={{ marginTop: "1.2%" }}
         />
-        <JetSide className={`${width} h-auto drop-shadow-[0_12px_18px_rgb(0_0_0/0.25)] ${rtl ? "-scale-x-100" : ""}`} />
+        {/* pre-rendered from the AirviaTech 737 MAX model: each direction shows its own side, so the livery never reads mirrored */}
+        <Image
+          src={rtl ? "/images/jets/avt-jet-rtl.png" : "/images/jets/avt-jet-ltr.png"}
+          alt=""
+          width={1061}
+          height={297}
+          sizes="(min-width: 1024px) 380px, 260px"
+          className={`${width} h-auto drop-shadow-[0_14px_22px_rgb(0_0_0/0.3)]`}
+        />
       </div>
     </div>
   );

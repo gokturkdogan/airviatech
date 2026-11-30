@@ -35,6 +35,7 @@
       "flight": "Flight",
       "gate": "Gate",
       "seat": "Seat",
+      "seatValue": "Business",
       "boarding": "Boarding",
       "boardingValue": "Now",
       "classLabel": "Class",

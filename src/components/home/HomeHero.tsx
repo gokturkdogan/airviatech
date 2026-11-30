@@ -104,8 +104,22 @@ export function HomeHero({
           </div>
         </div>
 
-        <div data-hero-pass className="mt-14">
-          {pass}
+        <div data-hero-pass className="mt-14 [perspective:1400px]">
+          {/* the pass leans toward the pointer, like picking it up */}
+          <div
+            className="pass-tilt transition-transform duration-500 ease-out will-change-transform"
+            onPointerMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const x = (e.clientX - r.left) / r.width - 0.5;
+              const y = (e.clientY - r.top) / r.height - 0.5;
+              e.currentTarget.style.transform = `rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+            }}
+            onPointerLeave={(e) => {
+              e.currentTarget.style.transform = "";
+            }}
+          >
+            {pass}
+          </div>
         </div>
       </div>
     </section>

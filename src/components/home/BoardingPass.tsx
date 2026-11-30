@@ -10,6 +10,7 @@ type PassCopy = {
   flight: string;
   gate: string;
   seat: string;
+  seatValue: string;
   boarding: string;
   boardingValue: string;
   classLabel: string;
@@ -112,7 +113,7 @@ export function BoardingPass({
             <span key={i} className="pass-bar bg-[#1b2044]" style={{ width: `${w}px`, animationDelay: `${i * 18}ms` }} />
           ))}
         </div>
-        <Field label={copy.seat} value={airlines} />
+        <Field label={copy.seat} value={copy.seatValue} />
       </div>
     </div>
   );

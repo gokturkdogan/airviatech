@@ -302,6 +302,21 @@ p { text-wrap: pretty; }
       radial-gradient(circle 12px at calc(100% - 14rem) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   }
 }
+/* a light sweep glides across the pass every few seconds */
+.boarding-pass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 48%, transparent 60%);
+  transform: translateX(-120%);
+  animation: passshine 7s ease-in-out 3s infinite;
+}
+@keyframes passshine {
+  0%, 70% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) { .boarding-pass::after { display: none; } }
 .pass-jet { animation: passjet 6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
 @keyframes passjet {
   0% { left: 0; opacity: 0; }
@@ -348,6 +363,19 @@ html.intro-playing { overflow: hidden; }
 @keyframes scrollcue {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(200%); }
+}
+
+/* anime.js word masks (overflow: clip): leave room for accents (İ, Ö), descenders
+   (ş, ç, g, y) and italic overhang. Equal negative margins keep the layout unchanged. */
+[data-split] span[style*="overflow"],
+[data-hero-title] span[style*="overflow"] {
+  padding: 0.16em 0.08em 0.22em;
+  margin: -0.16em -0.08em -0.22em;
+}
+/* the hero mixes a tall italic serif: give its masks a little more headroom */
+[data-hero-title] span[style*="overflow"] {
+  padding: 0.28em 0.12em 0.26em;
+  margin: -0.28em -0.12em -0.26em;
 }
 
 /* Split text helpers */
