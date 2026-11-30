@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Color, type Group, type Mesh, type MeshBasicMaterial, SRGBColorSpace } from "three";
 import { Airliner } from "./Airliner";
+import { AvtJet } from "./AvtJet";
 import SceneCanvas from "./SceneCanvas";
 
 /* ── Procedural textures ─────────────────────────────────── */
@@ -150,7 +151,7 @@ function Lights() {
 
 /* ── Hero: airliner cruising through the clouds ─────────── */
 
-function Contrails() {
+function Contrails({ z = 1.18, y = -0.5, x = -4.6 }: { z?: number; y?: number; x?: number }) {
   const tex = useMemo(() => makeTrailTexture(), []);
   const mats = useRef<(MeshBasicMaterial | null)[]>([]);
   useFrame((state) => {
@@ -161,8 +162,8 @@ function Contrails() {
   });
   return (
     <>
-      {[1.18, -1.18].map((z, i) => (
-        <mesh key={z} position={[-4.6, -0.5, z]}>
+      {[z, -z].map((zz, i) => (
+        <mesh key={zz} position={[x, y, zz]}>
           <planeGeometry args={[8, 0.16]} />
           <meshBasicMaterial
             ref={(m) => {
@@ -214,8 +215,18 @@ function CruisingAirliner() {
 
   return (
     <group ref={group} position={[base.x, base.y, 0]} scale={base.s}>
-      <Airliner />
-      <Contrails />
+      {/* AirviaTech 737 MAX (TC-AVT); the procedural jet holds the spot while it loads */}
+      <Suspense
+        fallback={
+          <>
+            <Airliner />
+            <Contrails />
+          </>
+        }
+      >
+        <AvtJet />
+        <Contrails x={-4} y={-0.27} z={0.74} />
+      </Suspense>
     </group>
   );
 }

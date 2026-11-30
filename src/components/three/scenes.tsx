@@ -10,3 +10,4 @@ export const SkyHero = dynamic(() => import("./Sky").then((m) => m.SkyHero), { s
 export const SkyBackdrop = dynamic(() => import("./Sky").then((m) => m.SkyBackdrop), { ssr: false });
 export const SupplierNetwork = dynamic(() => import("./SupplierNetwork"), { ssr: false });
 export const FlightMap = dynamic(() => import("./FlightMap"), { ssr: false });
+export const Takeoff = dynamic(() => import("./Takeoff"), { ssr: false });

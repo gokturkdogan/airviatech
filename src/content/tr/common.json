@@ -203,7 +203,9 @@
         "Biniş",
         "Son çağrı"
       ],
-      "runway": "Kalkışa hazır"
+      "runway": "Kalkışa hazır",
+      "tower": "İstanbul Kule",
+      "atc": "AirviaTech sıfır-sıfır-bir, rüzgâr üç-beş-sıfır derece sekiz knot, pist otuz beş sağ, kalkışa izinlisiniz."
     }
   },
   "notFound": {

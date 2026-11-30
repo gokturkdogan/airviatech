@@ -7,7 +7,7 @@ import { BackToTop } from "./BackToTop";
 import { CurrentYear } from "./CurrentYear";
 import { DeparturesBoard, type BoardRow } from "./DeparturesBoard";
 import { NewsletterForm } from "./NewsletterForm";
-import { Runway } from "./Runway";
+import { TakeoffStage } from "./TakeoffStage";
 
 const FLIGHTS = [
   { flight: "AT 101", gate: "A1", time: "09:10" },
@@ -124,7 +124,7 @@ export function Footer({ locale }: { locale: Locale }) {
         </nav>
       </div>
 
-      <Runway caption={board.runway} />
+      <TakeoffStage tower={board.tower} atc={board.atc} caption={board.runway} />
 
       <div className="relative bg-[#0d1028]">
         <div className="container-x flex flex-col items-center justify-between gap-4 py-6 text-xs text-fog/50 sm:flex-row">

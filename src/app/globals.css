@@ -312,24 +312,6 @@ p { text-wrap: pretty; }
 .pass-bar { transform-origin: bottom; animation: passbar 0.7s var(--ease-out-expo) both; animation-delay: inherit; }
 @keyframes passbar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
-/* Footer runway */
-.runway-centerline {
-  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.45) 0 34px, transparent 34px 70px);
-  animation: centerline 1.6s linear infinite;
-}
-@keyframes centerline { to { background-position: -70px 0; } }
-.runway-light {
-  background: #ffd27a;
-  box-shadow: 0 0 8px 1px rgb(255 184 77 / 0.7);
-  opacity: 0.25;
-  animation: rlight 2.4s ease-out infinite;
-}
-@keyframes rlight {
-  0%, 100% { opacity: 0.25; }
-  8% { opacity: 1; }
-  30% { opacity: 0.3; }
-}
-
 /* Dusk sky behind the 3D clouds */
 .sky-gradient {
   background:

@@ -203,7 +203,9 @@
         "Boarding",
         "Final call"
       ],
-      "runway": "Cleared for take-off"
+      "runway": "Cleared for take-off",
+      "tower": "Istanbul Tower",
+      "atc": "AirviaTech zero-zero-one, wind three-five-zero at eight, runway three-five right, cleared for take-off."
     }
   },
   "notFound": {
