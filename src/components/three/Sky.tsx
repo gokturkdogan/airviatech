@@ -194,7 +194,13 @@ function CruisingAirliner() {
   }, []);
 
   const desktop = size.width >= 1024;
-  const base = desktop ? { x: 3.6, y: 1.25, s: 0.7 } : { x: 0.9, y: 1.6, s: 0.42 };
+  // Phones: centre the jet horizontally and park it ~218px from the top, in the gap
+  // between the lead line and the headline, sized to the screen width.
+  const viewH = 2 * 14 * Math.tan((32 / 2) * (Math.PI / 180)); // world units visible at z = 0
+  const viewW = (viewH * size.width) / size.height;
+  const base = desktop
+    ? { x: 3.6, y: 1.25, s: 0.7 }
+    : { x: 0, y: viewH * (0.5 - 218 / size.height), s: Math.min(0.4, Math.max(0.24, viewW * 0.097)) };
 
   useFrame((state) => {
     const g = group.current;

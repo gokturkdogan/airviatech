@@ -226,6 +226,17 @@ function Airport() {
 
 /* ── The jet: roll, rotate, lift off, gear up ────────────── */
 
+const ROLL = 6; // seconds of ground roll before rotation
+
+/** Jet position along the take-off at time t (seconds into the cycle). */
+function jetPose(t: number) {
+  const vRot = (2 * 38) / ROLL; // speed reached at rotation (quadratic ease)
+  const x = t < ROLL ? -38 + 38 * (t / ROLL) * (t / ROLL) : vRot * (t - ROLL) + 0.6 * (t - ROLL) * (t - ROLL);
+  const air = Math.max(0, t - (ROLL + 0.8));
+  const y = GROUND_Y + air * air * 0.55 + air * 0.6;
+  return { x, y };
+}
+
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -259,13 +270,7 @@ function TakeoffJet() {
 
     const t = state.clock.elapsedTime % CYCLE;
     // ground roll: accelerate from x=-46 to the rotation point at x=0 in 7 s
-    const ROLL = 6;
-    const vRot = (2 * 38) / ROLL; // speed reached at rotation (quadratic ease)
-    let x: number;
-    if (t < ROLL) x = -38 + 38 * (t / ROLL) * (t / ROLL);
-    else x = vRot * (t - ROLL) + 0.6 * (t - ROLL) * (t - ROLL);
-    const air = Math.max(0, t - (ROLL + 0.8));
-    const y = GROUND_Y + air * air * 0.55 + air * 0.6;
+    const { x, y } = jetPose(t);
     const pitch = smooth(ROLL - 0.2, ROLL + 1.0, t) * 0.2 - smooth(ROLL + 6, ROLL + 9, t) * 0.06;
 
     g.position.set(x, y, 0);
@@ -324,11 +329,23 @@ function CameraRig() {
   const look = useRef({ x: -6 });
   useFrame((state) => {
     const t = state.clock.elapsedTime % CYCLE;
-    const ROLL = 6;
+    const cam = state.camera;
+
+    // Phones: the frame is narrow, so the camera stays with the jet for the whole
+    // take-off (a little lead room ahead of the nose) and cuts back at the loop.
+    if (state.size.width < 768) {
+      const { x, y } = jetPose(t);
+      const lx = x + 2.2;
+      const ly = 1.2 + (y - GROUND_Y) * 0.85;
+      cam.position.set(lx + 3, 1.5 + (y - GROUND_Y) * 0.55, 22);
+      cam.lookAt(lx, ly, 0);
+      return;
+    }
+
+    // Desktop: runway-side camera that gently pans with the roll and tilts up on the climb
     const jetX = t < ROLL ? -38 + 38 * (t / ROLL) ** 2 : 12.7 * (t - ROLL);
     const targetX = Math.max(-12, Math.min(14, jetX * 0.6));
     look.current.x += (targetX - look.current.x) * 0.05;
-    const cam = state.camera;
     cam.position.set(3 + look.current.x * 0.2, 1.4, 15);
     cam.lookAt(look.current.x, 1.9 + Math.max(0, t - ROLL - 0.5) * 0.45, 0);
   });
