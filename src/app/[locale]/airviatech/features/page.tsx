@@ -1,6 +1,6 @@
 import { Ancillaries } from "@/components/features/Ancillaries";
 import { FareBoard } from "@/components/features/FareBoard";
-import { FeatureDeck } from "@/components/features/FeatureDeck";
+import { FeatureList } from "@/components/features/FeatureList";
 import { FeaturesHero } from "@/components/features/FeaturesHero";
 import { FlightPath } from "@/components/motion/FlightPath";
 import { Reveal } from "@/components/motion/Reveal";
@@ -34,7 +34,7 @@ export default async function FeaturesPage({ params }: PageProps<"/[locale]/airv
         crumbs={crumbs(locale, { label: navLabel(locale, "/airviatech"), href: "/airviatech" }, { label: t.hero.label })}
       />
 
-      {/* Intro + advanced features, each staged by the card deck */}
+      {/* Intro + advanced features, each sculpted in particles */}
       <section className="tone-light panel-light section-y">
         <div className="container-x">
           <Reveal className="max-w-5xl">
@@ -42,7 +42,7 @@ export default async function FeaturesPage({ params }: PageProps<"/[locale]/airv
               <Rich text={t.hero.text} />
             </p>
           </Reveal>
-          <FeatureDeck eyebrow={t.advanced.eyebrow} title={t.advanced.title} items={t.advanced.items} />
+          <FeatureList eyebrow={t.advanced.eyebrow} title={t.advanced.title} items={t.advanced.items} />
         </div>
       </section>
 
