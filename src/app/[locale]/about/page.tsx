@@ -75,14 +75,13 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         <div className="container-x relative">
           <SectionHeading eyebrow={t.distribution.eyebrow} title={t.distribution.title} text={t.distribution.intro} />
           <Reveal stagger={100} className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {t.distribution.items.map((it, i) => (
+            {t.distribution.items.map((it) => (
               <div key={it.title} className="spotlight surface flex flex-col overflow-hidden rounded-3xl">
                 <div className="bg-ink-850 px-8 pt-4">
                   <Figure name={it.figure} intensity={0.7} />
                 </div>
                 <div className="flex-1 border-t border-white/8 p-6">
-                  <span className="font-mono text-xs text-coral">0{i + 1}</span>
-                  <h3 className="mt-2 font-display text-lg font-semibold text-white">{it.title}</h3>
+                  <h3 className="font-display text-lg font-semibold text-white">{it.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-fog/65">{it.text}</p>
                 </div>
               </div>
@@ -99,12 +98,9 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         <div className="container-x">
         <SplitHeading className="display-lg">{t.why.title}</SplitHeading>
         <Reveal stagger={120} className="mt-16 grid gap-px overflow-hidden rounded-3xl border border-white/8 bg-white/8 lg:grid-cols-3">
-          {t.why.items.map((it, i) => (
+          {t.why.items.map((it) => (
             <div key={it.title} className="group relative bg-ink-950 p-8 sm:p-10">
-              <div className="font-display text-7xl font-bold tracking-tighter text-white/[0.06] transition-colors duration-500 group-hover:text-coral/30">
-                0{i + 1}
-              </div>
-              <h3 className="mt-6 font-display text-2xl font-semibold text-white">{it.title}</h3>
+              <h3 className="font-display text-2xl font-semibold text-white">{it.title}</h3>
               <p className="mt-4 leading-relaxed text-fog/70">{it.text}</p>
             </div>
           ))}

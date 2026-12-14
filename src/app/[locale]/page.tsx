@@ -114,10 +114,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 <div className="flex flex-col justify-between gap-10 p-8 sm:p-12 lg:p-14">
                   <div>
                     <div className="flex items-center gap-4">
-                      <span className="text-sm font-semibold text-coral">0{i + 1}</span>
-                      <span className="h-px w-8 bg-white/20" />
+                      <span className="h-px w-8 bg-coral" />
                       <span className="eyebrow">
-                        <Caps text={p.kicker} />
+                        <span>
+                          <Caps text={p.kicker} />
+                        </span>
                       </span>
                     </div>
                     <h2 className="display-md mt-6">{p.title}</h2>

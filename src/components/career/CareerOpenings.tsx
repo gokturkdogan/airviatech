@@ -47,10 +47,9 @@ export function CareerOpenings({
         <div>
           <SectionHeading title={title} text={text} size="lg" />
           <ul ref={list} className="mt-12 divide-y divide-white/8 border-y border-white/8">
-            {items.map((job, i) => (
+            {items.map((job) => (
               <li key={job} data-row>
                 <a href={href} className="group flex items-center gap-4 py-7 transition-colors hover:bg-white/[0.02] sm:gap-6 sm:px-3">
-                  <span className="w-6 shrink-0 font-code text-xs text-coral">0{i + 1}</span>
                   <span className="hidden size-11 shrink-0 place-items-center rounded-full border border-white/12 text-sky-soft sm:grid">
                     <Icon name="briefcase" className="size-5" />
                   </span>

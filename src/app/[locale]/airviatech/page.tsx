@@ -104,9 +104,9 @@ export default async function PlatformPage({ params }: PageProps<"/[locale]/airv
             <div>
               <h3 className="font-display text-2xl font-semibold text-white">{t.ecosystem.subtitle}</h3>
               <Reveal stagger={90} as="ul" className="mt-8 space-y-4">
-                {t.ecosystem.items.map((it, i) => (
+                {t.ecosystem.items.map((it) => (
                   <li key={it} className="flex gap-4 border-b border-white/8 pb-4 text-fog/80">
-                    <span className="font-mono text-xs text-coral">0{i + 1}</span>
+                    <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-coral" />
                     {it}
                   </li>
                 ))}

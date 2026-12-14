@@ -14,3 +14,7 @@ export const Takeoff = dynamic(() => import("./Takeoff"), { ssr: false });
 export const CareerClimb = dynamic(() => import("./Career").then((m) => m.CareerClimb), { ssr: false });
 export const CareerNetwork = dynamic(() => import("./Career").then((m) => m.CareerNetwork), { ssr: false });
 export const CareerArrival = dynamic(() => import("./Career").then((m) => m.CareerArrival), { ssr: false });
+export const FeaturesRadar = dynamic(() => import("./Features").then((m) => m.FeaturesRadar), { ssr: false });
+export const FeaturesDeck = dynamic(() => import("./Deck"), { ssr: false });
+export const FeaturesCabin = dynamic(() => import("./Cabin"), { ssr: false });
+export const FeaturesHub = dynamic(() => import("./Features").then((m) => m.FeaturesHub), { ssr: false });

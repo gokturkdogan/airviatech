@@ -191,8 +191,7 @@ export function CareerHero({ title, slogan, crumbs }: { title: string; slogan: s
                   <span
                     className={`size-[15px] rounded-full border-2 bg-ink-950 ${i === stops.length - 1 ? "border-coral" : "border-sky-soft"}`}
                   />
-                  <span className="mt-3 font-code text-[0.62rem] tracking-[0.2em] text-fog/50">0{i + 1}</span>
-                  <span className="mt-1 font-display text-[0.95rem] font-semibold leading-tight text-white sm:text-xl">{stop}</span>
+                  <span className="mt-3 font-display text-[0.95rem] font-semibold leading-tight text-white sm:text-xl">{stop}</span>
                 </div>
               ))}
             </div>

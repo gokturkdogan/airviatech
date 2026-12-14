@@ -1,5 +1,6 @@
 import { ButtonLink } from "@/components/ui/Button";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { getContent } from "@/lib/content";
@@ -13,7 +14,7 @@ export function ContactCTA({
 }: {
   locale: Locale;
   title?: string;
-  text?: string;
+  text?: ReactNode;
 }) {
   const { cta } = getContent(locale, "common");
   return (

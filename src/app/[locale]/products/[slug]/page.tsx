@@ -41,13 +41,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/products
 
 type Section = Product["sections"][number];
 
-function SectionBlock({ section, index, stepLabel }: { section: Section; index: number; stepLabel: string }) {
+function SectionBlock({ section }: { section: Section }) {
   return (
     <section className="container-x py-16 sm:py-20">
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1.6fr]">
         <div className="lg:sticky lg:top-[calc(var(--header-h)+3rem)] lg:self-start">
-          <span className="font-mono text-xs text-coral">{String(index + 1).padStart(2, "0")}</span>
-          <SplitHeading className="display-md mt-3 !text-3xl sm:!text-[2.6rem]">{section.title}</SplitHeading>
+          <SplitHeading className="display-md !text-3xl sm:!text-[2.6rem]">{section.title}</SplitHeading>
           {"intro" in section && section.intro && (
             <Reveal>
               <p className="mt-5 text-lg leading-relaxed text-fog/70">{section.intro}</p>
@@ -59,10 +58,7 @@ function SectionBlock({ section, index, stepLabel }: { section: Section; index: 
           <Reveal stagger={80} className="grid gap-4 sm:grid-cols-2">
             {section.items.map((it, i) => (
               <div key={i} className="spotlight surface rounded-3xl p-7">
-                <span className="grid size-10 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-sky/15 to-coral/15 font-mono text-xs text-white">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {"title" in it && it.title && <h3 className="mt-5 font-display text-xl font-semibold text-white">{it.title}</h3>}
+                {"title" in it && it.title && <h3 className="font-display text-xl font-semibold text-white">{it.title}</h3>}
                 <p className="mt-2.5 leading-relaxed text-fog/70">{it.text}</p>
               </div>
             ))}
@@ -86,9 +82,7 @@ function SectionBlock({ section, index, stepLabel }: { section: Section; index: 
           <Reveal stagger={110} as="ol" className="relative grid gap-4 sm:grid-cols-2">
             {section.items.map((it, i) => (
               <li key={i} className="spotlight surface relative overflow-hidden rounded-3xl p-7">
-                <span className="absolute -right-3 -top-6 font-display text-[7rem] font-bold leading-none text-white/[0.04]">{i + 1}</span>
-                <span className="font-mono text-xs uppercase tracking-[0.2em] text-sky">{stepLabel} {String(i + 1).padStart(2, "0")}</span>
-                {"title" in it && it.title && <h3 className="mt-4 font-display text-xl font-semibold text-white">{it.title}</h3>}
+                {"title" in it && it.title && <h3 className="font-display text-xl font-semibold text-white">{it.title}</h3>}
                 <p className="mt-2.5 leading-relaxed text-fog/70">{it.text}</p>
               </li>
             ))}
@@ -201,8 +195,8 @@ async function ProductPageContent({ params }: PageProps<"/[locale]/products/[slu
         </div>
       </section>
 
-      {p.sections.map((s, i) => (
-        <SectionBlock key={s.title} section={s} index={i} stepLabel={getContent(locale, "common").ui.step} />
+      {p.sections.map((s) => (
+        <SectionBlock key={s.title} section={s} />
       ))}
 
       <OtherProducts locale={locale} current={p.slug} />

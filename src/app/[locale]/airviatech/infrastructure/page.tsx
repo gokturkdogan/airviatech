@@ -41,12 +41,11 @@ export default async function InfrastructurePage({ params }: PageProps<"/[locale
         <div className="container-x">
         <SplitHeading className="display-md max-w-3xl">{t.pillars.title}</SplitHeading>
         <Reveal stagger={110} className="mt-14 grid gap-4 lg:grid-cols-3">
-          {t.pillars.items.map((p, i) => {
+          {t.pillars.items.map((p) => {
             const stat = p.stat ? (site.stats[p.stat as StatKey] as { value: number; suffix: string }) : null;
             return (
               <div key={p.title} className="spotlight surface flex flex-col justify-between gap-10 rounded-3xl p-8">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-coral">0{i + 1}</span>
+                <div className="flex items-center justify-end">
                   <span className="relative flex size-2.5">
                     <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/60" />
                     <span className="relative size-2.5 rounded-full bg-emerald-400" />
@@ -99,7 +98,7 @@ export default async function InfrastructurePage({ params }: PageProps<"/[locale
             </Reveal>
           </div>
           <div className="space-y-4">
-            {t.technology.items.map((it, i) => (
+            {t.technology.items.map((it) => (
               <Reveal key={it.title} className="spotlight surface grid overflow-hidden rounded-3xl sm:grid-cols-[220px_1fr]">
                 <div className="grid place-items-center bg-ink-850 p-4">
                   <div className="w-full max-w-[200px]">
@@ -107,8 +106,7 @@ export default async function InfrastructurePage({ params }: PageProps<"/[locale
                   </div>
                 </div>
                 <div className="border-t border-white/8 p-7 sm:border-l sm:border-t-0">
-                  <span className="font-mono text-xs text-coral">0{i + 1}</span>
-                  <h3 className="mt-2 font-display text-2xl font-semibold text-white">{it.title}</h3>
+                  <h3 className="font-display text-2xl font-semibold text-white">{it.title}</h3>
                   <ul className="mt-4 space-y-2.5">
                     {it.points.map((pt) => (
                       <li key={pt} className="flex gap-3 text-fog/75">

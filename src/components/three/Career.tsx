@@ -31,7 +31,7 @@ import { fibonacciSphere, latLonToVec3 } from "./geo";
 /** 0 at the top of the page, 1 once the first screen has scrolled away. */
 const climb = () => Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
 
-function seeded(seed: number) {
+export function seeded(seed: number) {
   let s = seed;
   return () => {
     s = (s * 16807) % 2147483647;
@@ -40,7 +40,7 @@ function seeded(seed: number) {
 }
 
 /** Soft round sprite so points read as glowing dots, not squares. */
-function makeDotTexture() {
+export function makeDotTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const ctx = c.getContext("2d")!;

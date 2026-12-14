@@ -301,7 +301,7 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
         <div className="pointer-events-none absolute -left-40 bottom-0 size-[420px] rounded-full bg-sky/20 blur-[120px]" />
         <nav aria-label="Mobile" className="container-x relative pb-16 pt-28">
           <ul className="divide-y divide-white/8 border-y border-white/8">
-            {nav.map((item, i) => (
+            {nav.map((item) => (
               <li key={item.href} data-menu-item>
                 <div className="flex items-center justify-between">
                   <Link
@@ -309,7 +309,6 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
                     onClick={() => setOpen(false)}
                     className="flex items-baseline gap-4 py-5 font-display text-3xl font-semibold tracking-tight text-white"
                   >
-                    <span className="font-mono text-xs text-mist">0{i + 1}</span>
                     {item.label}
                   </Link>
                   {item.children && (

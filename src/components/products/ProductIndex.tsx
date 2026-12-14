@@ -48,12 +48,9 @@ export function ProductIndex({ items }: { items: Item[] }) {
           <li key={p.slug} onPointerEnter={() => setActive(i)}>
             <Link
               href={p.href}
-              className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-5 border-b border-white/10 py-7 sm:gap-8 sm:py-9"
+              className="group relative grid grid-cols-[1fr_auto] items-center gap-5 border-b border-white/10 py-7 sm:gap-8 sm:py-9"
             >
               <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-gradient-to-r from-white/[0.04] to-transparent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
-              <span className="font-mono text-sm text-white/30 transition-colors group-hover:text-coral">
-                {String(i + 1).padStart(2, "0")}
-              </span>
               <div className="flex min-w-0 items-center gap-5">
                 <div className="w-20 shrink-0 overflow-hidden rounded-xl bg-ink-850 lg:hidden">
                   <Figure name={p.figure} intensity={0.6} />

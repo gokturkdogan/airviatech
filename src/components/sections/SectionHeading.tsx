@@ -8,7 +8,10 @@ export function Eyebrow({ children, index, className = "" }: { children: string;
     <p className={`eyebrow ${className}`}>
       <span aria-hidden="true" className="h-px w-7 bg-coral" />
       {index && <span className="text-white/40">{index}</span>}
-      <Caps text={children} />
+      {/* one flex item, so protected words inside the label stay inline */}
+      <span>
+        <Caps text={children} />
+      </span>
     </p>
   );
 }

@@ -10,13 +10,12 @@ export function StatsBand({ locale, keys, className = "" }: { locale: Locale; ke
 
   return (
     <Reveal stagger={120} className={`grid divide-y divide-white/8 border-y border-white/8 sm:grid-cols-3 sm:divide-x sm:divide-y-0 ${className}`}>
-      {keys.map((key, i) => {
+      {keys.map((key) => {
         const stat = site.stats[key as StatKey] as { value: number; suffix: string; unit: string; decimals?: number };
         if (!stat) return null;
         return (
           <div key={key} className="group relative px-2 py-10 sm:px-8 sm:py-12">
-            <span className="font-mono text-[0.7rem] text-white/30">0{i + 1}</span>
-            <div className="mt-3 flex items-baseline gap-2">
+            <div className="flex items-baseline gap-2">
               <Counter
                 value={stat.value}
                 decimals={stat.decimals ?? 0}
