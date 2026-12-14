@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { NavItem } from "@/lib/content";
 import { LOCALE_COOKIE, localeMeta, localePath, locales, switchLocalePath, type Locale } from "@/lib/i18n";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 type Labels = { contact: string; cta: string; menu: string; close: string; language: string; allProducts: string };
 
@@ -157,10 +158,16 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
   const [hidden, setHidden] = useState(false);
   // The menu belongs to the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
+  // The mobile menu only exists below Tailwind's `lg` (64rem); crossing into
+  // desktop drops it so the scroll lock is released and it doesn't reappear.
+  const isDesktop = useMediaQuery("(min-width: 64rem)");
+  if (isDesktop && openOn !== null) setOpenOn(null);
   const open = openOn === pathname;
   const setOpen = (value: boolean | ((o: boolean) => boolean)) =>
     setOpenOn(() => ((typeof value === "function" ? value(open) : value) ? pathname : null));
   const [openSub, setOpenSub] = useState<string | null>(null);
+  // However the menu closes, it reopens with its sub-lists collapsed.
+  if (!open && openSub !== null) setOpenSub(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const isActive = (href: string) => {
