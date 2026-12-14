@@ -18,3 +18,6 @@ export const FeaturesRadar = dynamic(() => import("./Features").then((m) => m.Fe
 export const FeaturesMorph = dynamic(() => import("./Morph"), { ssr: false });
 export const FeaturesCabin = dynamic(() => import("./Cabin"), { ssr: false });
 export const FeaturesHub = dynamic(() => import("./Features").then((m) => m.FeaturesHub), { ssr: false });
+export const InfraCity = dynamic(() => import("./Infra").then((m) => m.InfraCity), { ssr: false });
+export const InfraStream = dynamic(() => import("./Infra").then((m) => m.InfraStream), { ssr: false });
+export const InfraCentre = dynamic(() => import("./Infra").then((m) => m.InfraCentre), { ssr: false });
