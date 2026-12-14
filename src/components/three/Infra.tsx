@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -226,85 +226,232 @@ export function InfraCity({ className }: { className?: string }) {
   );
 }
 
-/* ── Traffic: queries streaming through the gates ───────── */
+/* ── Throughput: Istanbul's routes on a holographic map ──
+   Land drawn in points (Istanbul-centred Mercator, the same data
+   as the home page flight map). A radar ping spreads from the hub,
+   flights trace comet trails along the routes and airports pulse. */
 
-const FLOW = 3200;
+type MapData = { k: number; origin: [number, number]; land: { hole: boolean; pts: number[] }[] };
 
-function StreamRig() {
-  const { size } = useThree();
-  const tex = useMemo(() => makeDotTexture(), []);
-  const rings = useRef<(Mesh | null)[]>([]);
-  const reduced = useMemo(() => prefersReducedMotion(), []);
-  const flow = useMemo(() => {
-    const rnd = seeded(23);
-    const a = new Float32Array(FLOW);
-    const r = new Float32Array(FLOW);
-    const off = new Float32Array(FLOW);
-    const v = new Float32Array(FLOW);
-    const col = new Float32Array(FLOW * 3);
-    for (let i = 0; i < FLOW; i++) {
-      a[i] = rnd() * TAU;
-      r[i] = Math.sqrt(rnd()) * 0.85;
-      off[i] = rnd();
-      v[i] = 0.06 + rnd() * 0.08;
-      const cc = rnd() < 0.1 ? CORAL : rnd() < 0.5 ? SKY : SKY_SOFT;
-      col.set([cc.r, cc.g, cc.b], i * 3);
-    }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(new Float32Array(FLOW * 3), 3));
-    g.setAttribute("color", new BufferAttribute(col, 3));
-    return { a, r, off, v, g };
+const MAP_STEP = 0.062; // spacing of the land dots, map units
+const TRAIL = 18;
+const ROUTES: [number, number][] = [
+  [51.47, -0.45], // London
+  [49.0, 2.55], // Paris
+  [50.03, 8.57], // Frankfurt
+  [52.31, 4.76], // Amsterdam
+  [40.47, -3.56], // Madrid
+  [41.8, 12.25], // Rome
+  [48.11, 16.57], // Vienna
+  [37.94, 23.94], // Athens
+  [36.9, 30.8], // Antalya
+  [55.97, 37.41], // Moscow
+  [32.0, 34.87], // Tel Aviv
+  [30.12, 31.4], // Cairo
+  [35.4, 51.15], // Tehran
+  [24.96, 46.7], // Riyadh
+  [25.25, 55.36], // Dubai
+];
+
+const merc = (lat: number) => (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+function useMapData() {
+  const [data, setData] = useState<MapData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/data/flightmap.json")
+      .then((r) => r.json())
+      .then((d: MapData) => alive && setData(d))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, []);
+  return data;
+}
 
+/** Land as a grid of dots: rasterise the polygons once, then sample the pixels. */
+function landDots(data: MapData) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const ring of data.land)
+    for (let i = 0; i < ring.pts.length; i += 2) {
+      x0 = Math.min(x0, ring.pts[i]);
+      x1 = Math.max(x1, ring.pts[i]);
+      y0 = Math.min(y0, ring.pts[i + 1]);
+      y1 = Math.max(y1, ring.pts[i + 1]);
+    }
+  const px = 60; // canvas pixels per map unit
+  const cv = document.createElement("canvas");
+  cv.width = Math.ceil((x1 - x0) * px);
+  cv.height = Math.ceil((y1 - y0) * px);
+  const ctx = cv.getContext("2d", { willReadFrequently: true })!;
+  ctx.beginPath();
+  for (const ring of data.land) {
+    for (let i = 0; i < ring.pts.length; i += 2) {
+      const X = (ring.pts[i] - x0) * px;
+      const Y = (ring.pts[i + 1] - y0) * px;
+      if (i === 0) ctx.moveTo(X, Y);
+      else ctx.lineTo(X, Y);
+    }
+    ctx.closePath();
+  }
+  ctx.fillStyle = "#fff";
+  ctx.fill("evenodd");
+  const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  const out: number[] = [];
+  for (let y = y0; y <= y1; y += MAP_STEP)
+    for (let x = x0; x <= x1; x += MAP_STEP) {
+      const X = Math.floor((x - x0) * px);
+      const Y = Math.floor((y - y0) * px);
+      if (img[(Y * cv.width + X) * 4 + 3] > 128) out.push(x, -y); // north up
+    }
+  return new Float32Array(out);
+}
+
+function RouteMapRig({ data }: { data: MapData }) {
+  const { size } = useThree();
+  const reduced = useMemo(() => prefersReducedMotion(), []);
+  const dot = useMemo(() => makeDotTexture(), []);
+  const pulses = useRef<(Mesh | null)[]>([]);
+
+  const map = useMemo(() => {
+    const xy = landDots(data);
+    const n = xy.length / 2;
+    const g = new BufferGeometry();
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) pos.set([xy[i * 2], xy[i * 2 + 1], 0], i * 3);
+    g.setAttribute("position", new BufferAttribute(pos, 3));
+    g.setAttribute("color", new BufferAttribute(new Float32Array(n * 3), 3));
+    const dist = Float32Array.from({ length: n }, (_, i) => Math.hypot(xy[i * 2], xy[i * 2 + 1]));
+    return { n, g, dist };
+  }, [data]);
+
+  // routes from the hub, lifted into arcs; flights and their trails
+  const routes = useMemo(() => {
+    const y0 = merc(data.origin[1]);
+    const ends = ROUTES.map(([lat, lon]) => new Vector3((lon - data.origin[0]) * data.k, (merc(lat) - y0) * data.k, 0));
+    const curves = ends.map((e) => {
+      const len = e.length();
+      return (u: number, out: Vector3) => out.copy(e).multiplyScalar(u).setZ(Math.sin(Math.PI * u) * (0.06 + len * 0.085));
+    });
+    const tmp = new Vector3();
+    const lines = new BufferGeometry();
+    const lp: number[] = [];
+    const lc: number[] = [];
+    curves.forEach((f) => {
+      for (let k = 0; k < 48; k++) {
+        for (const u of [k / 48, (k + 1) / 48]) {
+          f(u, tmp);
+          lp.push(tmp.x, tmp.y, tmp.z);
+          const c = SKY.clone().lerp(CORAL, 1 - u);
+          lc.push(c.r * 0.55, c.g * 0.55, c.b * 0.55);
+        }
+      }
+    });
+    lines.setAttribute("position", new BufferAttribute(new Float32Array(lp), 3));
+    lines.setAttribute("color", new BufferAttribute(new Float32Array(lc), 3));
+    const flights = new BufferGeometry();
+    flights.setAttribute("position", new BufferAttribute(new Float32Array(ROUTES.length * TRAIL * 3), 3));
+    const fc = new Float32Array(ROUTES.length * TRAIL * 3);
+    for (let r = 0; r < ROUTES.length; r++)
+      for (let k = 0; k < TRAIL; k++) {
+        const f = 1 - k / TRAIL;
+        const c = k === 0 ? new Color("#ffffff") : SKY_SOFT.clone().lerp(SKY, k / TRAIL);
+        fc.set([c.r * f, c.g * f, c.b * f], (r * TRAIL + k) * 3);
+      }
+    flights.setAttribute("color", new BufferAttribute(fc, 3));
+    return { ends, curves, lines, flights };
+  }, [data]);
+
+  // tilt the map back and fit it to the band
   const viewW = (VIEW_H * size.width) / size.height;
-  // the tube fills most of the band's height
-  const s = VIEW_H / 3;
-  const half = viewW / (2 * s) + 1;
-  // three gates, one over each card (pulled in a little for the turn below)
-  const GATES = [-0.3, 0, 0.3].map((k) => (k * viewW) / s);
+  const s = Math.min(viewW / 11, 2.7, VIEW_H / 3.1);
+  const c = useMemo(() => new Color(), []);
+  const v = useMemo(() => new Vector3(), []);
 
   useFrame((state) => {
     const t = reduced ? 3 : state.clock.elapsedTime;
-    const pos = flow.g.getAttribute("position") as BufferAttribute;
-    for (let i = 0; i < FLOW; i++) {
-      const u = (flow.off[i] + t * flow.v[i]) % 1;
-      const x = -half + u * 2 * half;
-      // the stream tightens as it passes through each gate
-      let squeeze = 1;
-      for (const gx of GATES) squeeze = Math.min(squeeze, 0.45 + 0.55 * Math.min(1, Math.abs(x - gx) / 1.4));
-      const a = flow.a[i] + t * 0.6 + x * 0.15;
-      const r = flow.r[i] * squeeze;
-      pos.setXYZ(i, x, Math.sin(a) * r, Math.cos(a) * r * 0.6);
+
+    // land: a radar ping spreads out from Istanbul every few seconds
+    const ping = ((t * 1.1) % 6.5) * 1.1;
+    const col = map.g.getAttribute("color") as BufferAttribute;
+    for (let i = 0; i < map.n; i++) {
+      const d = map.dist[i];
+      const wave = Math.exp(-Math.pow((d - ping) * 2.6, 2));
+      const near = Math.max(0, 1 - d / 7);
+      c.copy(INDIGO_DOT).lerp(SKY, 0.25 + near * 0.35).lerp(SKY_SOFT, wave);
+      // far land melts away, so the data's straight cut edges never show
+      const fadeOut = 1 - Math.min(1, Math.max(0, (d - 4.6) / 2.4));
+      const k = (1 + near * 0.45 + wave * 0.9) * fadeOut;
+      col.setXYZ(i, c.r * k, c.g * k, c.b * k);
     }
-    pos.needsUpdate = true;
-    rings.current.forEach((m, k) => {
-      if (!m) return;
-      const pulse = (t * 0.9 + k * 0.33) % 1;
-      (m.material as MeshBasicMaterial).opacity = 0.35 + 0.45 * (1 - pulse);
-      m.scale.setScalar(1 + pulse * 0.12);
+    col.needsUpdate = true;
+
+    // flights: out from the hub and back, each with a comet trail
+    const fp = routes.flights.getAttribute("position") as BufferAttribute;
+    routes.curves.forEach((f, r) => {
+      const speed = 0.16 + hash(r + 60) * 0.08;
+      const cyc = (t * speed + hash(r + 70)) % 2;
+      const out = cyc < 1;
+      const u = out ? cyc : 2 - cyc;
+      for (let k = 0; k < TRAIL; k++) {
+        const uk = Math.min(1, Math.max(0, out ? u - k * 0.012 : u + k * 0.012));
+        f(uk, v);
+        fp.setXYZ(r * TRAIL + k, v.x, v.y, v.z);
+      }
+      // the airport pulses as a flight lands
+      const m = pulses.current[r];
+      if (m) {
+        const arrive = out ? Math.max(0, 1 - Math.abs(u - 1) * 6) : 0;
+        const w = (t * 0.8 + r * 0.37) % 1;
+        m.scale.setScalar(0.6 + w * 1.6 + arrive);
+        (m.material as MeshBasicMaterial).opacity = 0.25 * (1 - w) + arrive * 0.6;
+      }
     });
+    fp.needsUpdate = true;
   });
 
   return (
-    // turned a little so the gates read as rings
-    <group scale={s} rotation-y={-0.38}>
-      <points geometry={flow.g}>
-        <pointsMaterial map={tex} size={0.11 * s} vertexColors transparent depthWrite={false} blending={AdditiveBlending} />
+    <group position={[0.3, 0.45, 0]} rotation-x={-0.92} scale={s}>
+      <points geometry={map.g}>
+        <pointsMaterial map={dot} size={0.07 * s} vertexColors transparent depthWrite={false} blending={AdditiveBlending} />
       </points>
-      {GATES.map((gx, k) => (
-        <mesh key={k} ref={(el) => void (rings.current[k] = el)} position={[gx, 0, 0]} rotation-y={Math.PI / 2}>
-          <torusGeometry args={[1.05, 0.025, 12, 96]} />
-          <meshBasicMaterial color={k === 1 ? CORAL : SKY} transparent toneMapped={false} />
+      <lineSegments geometry={routes.lines}>
+        <lineBasicMaterial vertexColors transparent opacity={0.9} blending={AdditiveBlending} depthWrite={false} />
+      </lineSegments>
+      <points geometry={routes.flights}>
+        <pointsMaterial map={dot} size={0.11 * s} vertexColors transparent depthWrite={false} blending={AdditiveBlending} />
+      </points>
+      {routes.ends.map((e, r) => (
+        <mesh key={r} position={[e.x, e.y, 0.01]} ref={(el) => void (pulses.current[r] = el)}>
+          <ringGeometry args={[0.05, 0.065, 32]} />
+          <meshBasicMaterial color={SKY_SOFT} transparent opacity={0} depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
+      {/* Istanbul */}
+      <mesh position={[0, 0, 0.02]}>
+        <circleGeometry args={[0.06, 24]} />
+        <meshBasicMaterial color={CORAL} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.015]}>
+        <ringGeometry args={[0.1, 0.12, 40]} />
+        <meshBasicMaterial color={CORAL} transparent opacity={0.6} toneMapped={false} />
+      </mesh>
     </group>
   );
+}
+
+const INDIGO_DOT = new Color("#4d60c0");
+
+function RouteMap() {
+  const data = useMapData();
+  return data ? <RouteMapRig data={data} /> : null;
 }
 
 export function InfraStream({ className }: { className?: string }) {
   return (
     <SceneCanvas className={className} camera={{ position: [0, 0, 14], fov: 32 }}>
-      <StreamRig />
+      <RouteMap />
     </SceneCanvas>
   );
 }

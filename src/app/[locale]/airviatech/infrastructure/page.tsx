@@ -41,8 +41,8 @@ export default async function InfrastructurePage({ params }: PageProps<"/[locale
 
           <SplitHeading className="display-md mt-24 max-w-3xl sm:mt-32">{t.pillars.title}</SplitHeading>
 
-          {/* every query passes a gate; each gate stands over its card */}
-          <div className="relative mt-12 h-44 overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_50%,#2a3470_0%,#1b2044_60%,#12152c_100%)] shadow-[0_40px_90px_-50px_rgb(27_32_68/0.8)] sm:h-56">
+          {/* Istanbul's routes on a holographic map, over the three pillars */}
+          <div className="relative mt-12 h-56 overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_50%,#2a3470_0%,#1b2044_60%,#12152c_100%)] shadow-[0_40px_90px_-50px_rgb(27_32_68/0.8)] sm:h-72">
             <InfraStream className="absolute inset-0" />
           </div>
 
