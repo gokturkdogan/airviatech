@@ -2,7 +2,7 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, type Group, SRGBColorSpace } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, type Group, SRGBColorSpace } from "three";
 import { prefersReducedMotion } from "@/components/motion/useInView";
 import { seeded } from "./Career";
 import SceneCanvas from "./SceneCanvas";
@@ -17,12 +17,13 @@ import SceneCanvas from "./SceneCanvas";
 const N = 4200;
 const TAU = Math.PI * 2;
 const VIEW_H = 2 * 14 * Math.tan((32 / 2) * (Math.PI / 180));
-const MORPH = 1.05; // seconds per particle
-const SPREAD = 0.45; // max start delay, seconds
+const MORPH = 0.75; // seconds per particle
+const SPREAD = 0.25; // max start delay, seconds
 
-const NAVY = new Color("#2a3163");
-const INDIGO = new Color("#4f578d");
-const SKY = new Color("#3b9cc0");
+// tuned for the dark stage: light bodies, glowing sky and coral accents
+const NAVY = new Color("#c3ccf2");
+const INDIGO = new Color("#8494e0");
+const SKY = new Color("#5fc4e6");
 const CORAL = new Color("#ff5a5f");
 
 type Out = { pos: Float32Array; col: Float32Array };
@@ -210,7 +211,7 @@ function bake(): Out[] {
   });
 }
 
-/** Crisp round sprite: solid core, short soft edge, so dots read on the light panel. */
+/** Round sprite with a solid core and a short soft edge. */
 function dotTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -319,7 +320,7 @@ function Sculpture({ active }: { active: number }) {
     <group ref={tilt} scale={fit} rotation-x={0.22}>
       <group ref={spin}>
         <points geometry={s.geo}>
-          <pointsMaterial map={tex} size={0.075} vertexColors transparent opacity={0.9} depthWrite={false} alphaTest={0.05} />
+          <pointsMaterial map={tex} size={0.085} vertexColors transparent opacity={0.95} depthWrite={false} blending={AdditiveBlending} />
         </points>
       </group>
     </group>

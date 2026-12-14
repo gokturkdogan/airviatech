@@ -24,7 +24,7 @@
           }
         ],
         "feature": {
-          "image": "/images/photos/news-bg.jpg",
+          "image": "/images/photos/earth-night.jpg",
           "title": "Built in Istanbul, flying worldwide",
           "text": "Twenty years of airline distribution experience behind a modern, independent platform.",
           "cta": "Get to know us"
@@ -51,7 +51,7 @@
           }
         ],
         "feature": {
-          "image": "/images/photos/departures-board.jpg",
+          "image": "/images/photos/hologram-aircraft.jpg",
           "title": "Every airline, one screen",
           "text": "Search, book and service GDS, NDC and LCC content from a single platform.",
           "cta": "Explore the platform"
@@ -62,7 +62,7 @@
         "href": "/products",
         "children": "products",
         "feature": {
-          "image": "/images/photos/airport-aerial.png",
+          "image": "/images/photos/global-network.jpg",
           "title": "One API. All airlines.",
           "text": "Seven products for agencies, OTAs, corporates and charter operators.",
           "cta": "See all products"

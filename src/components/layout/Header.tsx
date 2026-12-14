@@ -61,15 +61,28 @@ const NAV_ICONS: Record<string, IconName> = {
 };
 
 /**
- * Hover / focus mega panel: a photo feature card on the left and icon links
- * on the right. A short close delay lets the pointer travel from the trigger.
+ * Mega panel, opened by hover (or keyboard focus): a photo feature card on the
+ * left and icon links on the right. A short close delay lets the pointer travel
+ * from the trigger. `quiet` keeps it shut after a menu link was clicked.
  */
-function NavPanel({ item, locale, pathname }: { item: NavItem; locale: Locale; pathname: string }) {
+function NavPanel({
+  item,
+  locale,
+  pathname,
+  quiet,
+  onNavigate,
+}: {
+  item: NavItem;
+  locale: Locale;
+  pathname: string;
+  quiet: boolean;
+  onNavigate: (e: React.MouseEvent<HTMLElement>) => void;
+}) {
   const children = item.children ?? [];
   const wide = children.length > 4;
   return (
     <div
-      className="invisible absolute left-1/2 top-full z-20 pt-4 opacity-0 transition-[opacity,visibility,translate] delay-150 duration-300 ease-[var(--ease-out-expo)] [translate:-50%_10px] group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-focus-within/nav:delay-0 group-focus-within/nav:[translate:-50%_0] group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:delay-0 group-hover/nav:[translate:-50%_0]"
+      className={`invisible absolute left-1/2 top-full z-20 pt-4 opacity-0 transition-[opacity,visibility,translate] delay-150 duration-300 ease-[var(--ease-out-expo)] [translate:-50%_10px] group-has-[:focus-visible]/nav:visible group-has-[:focus-visible]/nav:opacity-100 group-has-[:focus-visible]/nav:delay-0 group-has-[:focus-visible]/nav:[translate:-50%_0] group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:delay-0 group-hover/nav:[translate:-50%_0] ${quiet ? "pointer-events-none invisible! opacity-0! delay-0!" : ""}`}
     >
       {/* caret */}
       <span className="absolute left-1/2 top-[11px] z-10 size-3 -translate-x-1/2 rotate-45 rounded-[3px] border-l border-t border-white/10 bg-[#1e2346]" />
@@ -81,19 +94,22 @@ function NavPanel({ item, locale, pathname }: { item: NavItem; locale: Locale; p
         {item.feature && (
           <Link
             href={localePath(locale, item.href)}
-            className="group/feat relative flex min-h-[230px] flex-col justify-end overflow-hidden rounded-2xl p-5"
+            onClick={onNavigate}
+            className="group/feat relative flex min-h-[270px] flex-col justify-end overflow-hidden rounded-2xl bg-[#141836] p-5"
           >
             <Image
               src={item.feature.image}
               alt=""
               fill
               sizes="250px"
-              className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover/feat:scale-105"
+              className="object-cover object-[50%_18%] saturate-[0.9] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover/feat:scale-105"
             />
-            <span className="absolute inset-0 bg-gradient-to-t from-[#141836] via-[#141836]/70 to-[#141836]/10" />
-            <span className="relative">
+            {/* brand tint over the photo, then a solid base under the copy */}
+            <span className="absolute inset-0 bg-[linear-gradient(155deg,rgb(103_186_213/0.35),transparent_50%,rgb(255_90_95/0.25))] mix-blend-soft-light" />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#141836] from-30% via-[#141836]/75 via-50% to-[#141836]/0 to-80%" />
+            <span className="relative [text-shadow:0_1px_12px_rgb(20_24_54/0.8)]">
               <span className="block font-display text-[1.05rem] font-semibold leading-snug text-white">{item.feature.title}</span>
-              <span className="mt-1.5 block text-[0.8rem] leading-relaxed text-fog/75">{item.feature.text}</span>
+              <span className="mt-1.5 block text-[0.8rem] leading-relaxed text-fog/85">{item.feature.text}</span>
               <span className="mt-4 inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-white">
                 {item.feature.cta}
                 <Icon name="arrowRight" className="size-3.5 transition-transform duration-500 group-hover/feat:translate-x-1" />
@@ -109,11 +125,12 @@ function NavPanel({ item, locale, pathname }: { item: NavItem; locale: Locale; p
             return (
               <li
                 key={child.href}
-                className="translate-y-1 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)] group-focus-within/nav:translate-y-0 group-focus-within/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:opacity-100"
+                className="translate-y-1 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)] group-has-[:focus-visible]/nav:translate-y-0 group-has-[:focus-visible]/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:opacity-100"
                 style={{ transitionDelay: `${60 + i * 35}ms` }}
               >
                 <Link
                   href={href}
+                  onClick={onNavigate}
                   aria-current={current ? "page" : undefined}
                   className={`group/item flex items-center gap-3.5 rounded-xl p-3 transition-colors hover:bg-white/[0.06] ${current ? "bg-white/[0.05]" : ""}`}
                 >
@@ -134,11 +151,12 @@ function NavPanel({ item, locale, pathname }: { item: NavItem; locale: Locale; p
           })}
           {wide && item.feature && children.length % 2 === 1 && (
             <li
-              className="translate-y-1 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)] group-focus-within/nav:translate-y-0 group-focus-within/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:opacity-100"
+              className="translate-y-1 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)] group-has-[:focus-visible]/nav:translate-y-0 group-has-[:focus-visible]/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:opacity-100"
               style={{ transitionDelay: `${60 + children.length * 35}ms` }}
             >
               <Link
                 href={localePath(locale, item.href)}
+                onClick={onNavigate}
                 className="group/item flex h-full items-center justify-between gap-3 rounded-xl border border-dashed border-white/15 p-3 pl-4 text-[0.9rem] font-semibold text-white transition-colors hover:border-coral hover:bg-coral/10"
               >
                 {item.feature.cta}
@@ -169,6 +187,15 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
   // However the menu closes, it reopens with its sub-lists collapsed.
   if (!open && openSub !== null) setOpenSub(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // Desktop panels: a click on a menu link closes the open panel, and it stays
+  // shut until the pointer comes back onto that menu's trigger, so it never
+  // follows the user onto the new page. (Hiding the panel itself fires a
+  // pointerleave, so leaving can't be what reopens it.)
+  const [quiet, setQuiet] = useState<string | null>(null);
+  const navigate = (href: string) => (e: React.MouseEvent<HTMLElement>) => {
+    setQuiet(href);
+    e.currentTarget.blur();
+  };
 
   const isActive = (href: string) => {
     const full = localePath(locale, href);
@@ -244,6 +271,8 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
                   <li key={item.href} className="group/nav relative">
                     <Link
                       href={localePath(locale, item.href)}
+                      onClick={navigate(item.href)}
+                      onPointerEnter={() => setQuiet((q) => (q === item.href ? null : q))}
                       className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.9rem] font-medium transition-colors group-hover/nav:bg-white/[0.07] group-hover/nav:text-white ${
                         isActive(item.href) ? "text-white" : "text-fog/75"
                       }`}
@@ -256,7 +285,15 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
                         <span className="absolute inset-x-3.5 -bottom-0.5 h-px bg-gradient-to-r from-sky to-coral" />
                       )}
                     </Link>
-                    {item.children && <NavPanel item={item} locale={locale} pathname={pathname} />}
+                    {item.children && (
+                      <NavPanel
+                        item={item}
+                        locale={locale}
+                        pathname={pathname}
+                        quiet={quiet === item.href}
+                        onNavigate={navigate(item.href)}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>

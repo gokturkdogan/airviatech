@@ -24,7 +24,7 @@
           }
         ],
         "feature": {
-          "image": "/images/photos/news-bg.jpg",
+          "image": "/images/photos/earth-night.jpg",
           "title": "İstanbul'dan dünyaya",
           "text": "Modern ve bağımsız bir platformun arkasında 20 yıllık havayolu dağıtım deneyimi.",
           "cta": "Bizi tanıyın"
@@ -51,7 +51,7 @@
           }
         ],
         "feature": {
-          "image": "/images/photos/departures-board.jpg",
+          "image": "/images/photos/hologram-aircraft.jpg",
           "title": "Tüm havayolları tek ekranda",
           "text": "GDS, NDC ve LCC içeriklerini tek platformdan arayın, satın, yönetin.",
           "cta": "Platformu keşfedin"
@@ -62,7 +62,7 @@
         "href": "/products",
         "children": "products",
         "feature": {
-          "image": "/images/photos/airport-aerial.png",
+          "image": "/images/photos/global-network.jpg",
           "title": "Tek API. Tüm havayolları.",
           "text": "Acenteler, OTA'lar, kurumsal firmalar ve charter operatörleri için yedi ürün.",
           "cta": "Tüm ürünler"
