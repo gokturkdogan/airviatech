@@ -73,7 +73,7 @@ function makeTrailTexture() {
 
 type Puff = { x: number; y: number; z: number; s: number; speed: number; opacity: number; tex: number; rot: number };
 
-function Clouds({ count = 26, speed = 1, tint = "#e8eefc", band = [-5, 1] as [number, number] }) {
+export function Clouds({ count = 26, speed = 1, tint = "#e8eefc", band = [-5, 1] as [number, number] }) {
   const textures = useMemo(() => [11, 23, 37, 51].map(makeCloudTexture), []);
   const puffs = useMemo<Puff[]>(() => {
     const rnd = seeded(7);
@@ -134,7 +134,7 @@ function Clouds({ count = 26, speed = 1, tint = "#e8eefc", band = [-5, 1] as [nu
   );
 }
 
-function Lights() {
+export function Lights() {
   return (
     <>
       <hemisphereLight args={["#cfe0ff", "#2b3159", 1.1]} />
@@ -151,7 +151,7 @@ function Lights() {
 
 /* ── Hero: airliner cruising through the clouds ─────────── */
 
-function Contrails({ z = 1.18, y = -0.5, x = -4.6 }: { z?: number; y?: number; x?: number }) {
+export function Contrails({ z = 1.18, y = -0.5, x = -4.6 }: { z?: number; y?: number; x?: number }) {
   const tex = useMemo(() => makeTrailTexture(), []);
   const mats = useRef<(MeshBasicMaterial | null)[]>([]);
   useFrame((state) => {

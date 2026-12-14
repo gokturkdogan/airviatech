@@ -1,12 +1,12 @@
+import { CareerHero } from "@/components/career/CareerHero";
+import { CareerJet } from "@/components/career/CareerJet";
+import { CareerOpenings } from "@/components/career/CareerOpenings";
+import { FlightPath } from "@/components/motion/FlightPath";
 import { Reveal } from "@/components/motion/Reveal";
+import { ScrollText } from "@/components/motion/ScrollText";
 import { ContactCTA } from "@/components/sections/ContactCTA";
-import { PageHero } from "@/components/sections/PageHero";
-import { SectionHeading } from "@/components/sections/SectionHeading";
-import { ButtonLink } from "@/components/ui/Button";
-import { Figure } from "@/components/ui/Figure";
-import { Icon } from "@/components/ui/Icon";
 import { getContent, getSite } from "@/lib/content";
-import { hasLocale } from "@/lib/i18n";
+import { cityName, hasLocale } from "@/lib/i18n";
 import { crumbs, navLabel, resolveLocale } from "@/lib/page";
 import { pageMetadata } from "@/lib/seo";
 
@@ -16,87 +16,78 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/about/ca
   return pageMetadata(locale, "/about/career", getContent(locale, "career").meta);
 }
 
+/** Line breaks in the copy are kept as the live site sets them. */
+const lines = (text: string) => text.split("\n");
+
 export default async function CareerPage({ params }: PageProps<"/[locale]/about/career">) {
   const locale = await resolveLocale(params);
   const t = getContent(locale, "career");
   const site = getSite();
-  const mail = (subject: string) => `mailto:${site.contact.careersEmail}?subject=${encodeURIComponent(subject)}`;
+  const [lead, body, closing] = t.intro.paragraphs;
+  const [statement, ...rest] = lines(closing);
 
   return (
     <>
-      <PageHero
-        image="/images/photos/corporate.jpg"
-        eyebrow={t.hero.eyebrow}
+      <CareerHero
         title={t.hero.title}
-        text={t.hero.text}
-        crumbs={crumbs(locale, { label: navLabel(locale, "/about"), href: "/about" }, { label: navLabel(locale, "/about/career") })}
+        slogan={t.hero.slogan}
+        crumbs={crumbs(locale, { label: navLabel(locale, "/about"), href: "/about" }, { label: t.hero.label })}
       />
 
       <section className="tone-light panel-light section-y">
-        <div className="container-x pb-16">
-        <Reveal stagger={120} className="grid gap-8 text-lg leading-relaxed text-fog/75 lg:grid-cols-3">
-          {t.intro.paragraphs.map((p, i) => (
-            <p key={p} className={i === 0 ? "font-display text-2xl leading-snug text-white" : ""}>
-              {p}
-            </p>
-          ))}
-        </Reveal>
-        </div>
-
         <div className="container-x">
-        <Reveal stagger={110} className="grid gap-4 md:grid-cols-3">
-          {t.values.map((v) => (
-            <div key={v.title} className="spotlight surface overflow-hidden rounded-3xl">
-              <div className="bg-ink-850 px-10 pt-4">
-                <Figure name={v.figure} intensity={0.7} />
-              </div>
-              <div className="border-t border-white/8 p-7">
-                <h3 className="font-display text-xl font-semibold text-white">{v.title}</h3>
-                <p className="mt-2 text-fog/65">{v.text}</p>
+          <div className="grid gap-4 lg:grid-cols-[0.8fr_2fr] lg:gap-12">
+            {/* the hero's jet glides in from the panel edge and keeps pace with the copy */}
+            <div className="relative -mx-[clamp(1.25rem,4vw,3rem)] -mt-6 h-56 sm:h-72 lg:mx-0 lg:mt-0 lg:h-auto">
+              <div className="h-full lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:h-[380px]">
+                <CareerJet className="absolute inset-0 lg:-left-[clamp(1.25rem,4vw,3rem)] lg:-right-12" />
               </div>
             </div>
-          ))}
-        </Reveal>
+            <div>
+              <div className="space-y-4">
+                {lines(lead).map((line) => (
+                  <ScrollText
+                    key={line}
+                    text={line}
+                    className="font-display text-2xl font-medium leading-[1.45] tracking-[-0.015em] text-white sm:text-[2rem]"
+                  />
+                ))}
+              </div>
+              <Reveal className="mt-14 max-w-3xl space-y-4 text-lg leading-relaxed text-fog/80 sm:text-xl">
+                {lines(body).map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </Reveal>
+            </div>
+          </div>
+
+          <FlightPath
+            shape="up"
+            className="mt-20 text-white"
+            from={{ code: site.globe.hub.code, city: cityName(site.globe.hub.name, locale) }}
+            to={{ code: "DXB", city: cityName("Dubai", locale) }}
+          />
+
+          <Reveal className="mx-auto mt-16 max-w-4xl text-center">
+            <p className="text-gradient font-serif text-[clamp(2.2rem,5.4vw,4.6rem)] italic leading-[1.08] tracking-[-0.01em]">
+              {statement}
+            </p>
+            {rest.map((line) => (
+              <p key={line} className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-fog/80 sm:text-xl">
+                {line}
+              </p>
+            ))}
+          </Reveal>
         </div>
       </section>
 
-      <section className="container-x pb-12 pt-24">
-        <SectionHeading title={t.openings.title} text={t.openings.text} size="lg" />
-        <Reveal stagger={100} as="ul" className="mt-14 divide-y divide-white/8 border-y border-white/8">
-          {t.openings.items.map((job) => (
-            <li key={job.title}>
-              <a
-                href={mail(`${t.openings.mailSubject}: ${job.title}`)}
-                className="group flex flex-wrap items-center justify-between gap-6 py-8 transition-colors hover:bg-white/[0.02] sm:px-4"
-              >
-                <div>
-                  <h3 className="font-display text-2xl font-semibold text-white transition-colors group-hover:text-sky-soft sm:text-3xl">
-                    {job.title}
-                  </h3>
-                  <div className="mt-3 flex flex-wrap gap-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-mist">
-                    {[job.team, job.location, job.type].map((tag) => (
-                      <span key={tag} className="rounded-full border border-white/10 px-3 py-1">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-3 font-display font-semibold text-white">
-                  {t.openings.applyLabel}
-                  <span className="grid size-12 place-items-center rounded-full border border-white/15 transition-all duration-500 group-hover:rotate-45 group-hover:border-coral group-hover:bg-coral">
-                    <Icon name="arrowUpRight" className="size-5" />
-                  </span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </Reveal>
-        <div className="mt-12">
-          <ButtonLink href={mail(t.openings.mailSubject)} icon="mail">
-            {t.openings.cta}
-          </ButtonLink>
-        </div>
-      </section>
+      <CareerOpenings
+        title={t.openings.title}
+        text={t.openings.text}
+        items={t.openings.items}
+        cta={t.openings.cta}
+        href={`mailto:${site.contact.careersEmail}`}
+      />
 
       <ContactCTA locale={locale} />
     </>
