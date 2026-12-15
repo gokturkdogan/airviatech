@@ -29,10 +29,16 @@ const ALIASES: Record<string, string> = {
 };
 const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Each supplier's logo from the shared airline and GDS lists, or null when there is none. */
+/**
+ * Each supplier's logo, or null when there is none: the supplier logos first,
+ * then the shared airline and GDS lists (all 320px tall, white on transparent).
+ */
 function logoFinder() {
   const site = getSite();
-  const map = new Map([...site.airlines, ...site.gds].map((l) => [key(l.name), l.logo]));
+  const map = new Map<string, { src: string; width: number }>([
+    ...[...site.airlines, ...site.gds].map((l) => [key(l.name), { src: l.logo, width: 520 }] as const),
+    ...site.supplierLogos.map((l) => [key(l.name), { src: l.logo, width: l.width }] as const),
+  ]);
   return (name: string) => {
     const k = key(name);
     return map.get(ALIASES[k] ?? k) ?? null;

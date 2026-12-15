@@ -422,6 +422,113 @@
       "logo": "/images/airlines/sirena.png"
     }
   ],
+  "supplierLogos": [
+    {
+      "name": "KLM",
+      "logo": "/images/suppliers/klm.png",
+      "width": 520
+    },
+    {
+      "name": "BlueAir",
+      "logo": "/images/suppliers/blueair.png",
+      "width": 802
+    },
+    {
+      "name": "Corendon",
+      "logo": "/images/suppliers/corendon.png",
+      "width": 779
+    },
+    {
+      "name": "FlyKhy",
+      "logo": "/images/suppliers/flykhiva.png",
+      "width": 823
+    },
+    {
+      "name": "AerTicket",
+      "logo": "/images/suppliers/aerticket.png",
+      "width": 1020
+    },
+    {
+      "name": "AerTuerk",
+      "logo": "/images/suppliers/airtuerk.png",
+      "width": 520
+    },
+    {
+      "name": "AirAys",
+      "logo": "/images/suppliers/airays.png",
+      "width": 520
+    },
+    {
+      "name": "APG",
+      "logo": "/images/suppliers/apg.png",
+      "width": 520
+    },
+    {
+      "name": "AsiaLuxe",
+      "logo": "/images/suppliers/asialuxe.png",
+      "width": 520
+    },
+    {
+      "name": "AviaCenter",
+      "logo": "/images/suppliers/aviacenter.png",
+      "width": 1020
+    },
+    {
+      "name": "BiletBank",
+      "logo": "/images/suppliers/biletbank.png",
+      "width": 520
+    },
+    {
+      "name": "BiletDukkanı",
+      "logo": "/images/suppliers/biletdukkani.png",
+      "width": 520
+    },
+    {
+      "name": "Buranus",
+      "logo": "/images/suppliers/buranus.png",
+      "width": 793
+    },
+    {
+      "name": "EnUygun",
+      "logo": "/images/suppliers/enuygun.png",
+      "width": 1020
+    },
+    {
+      "name": "GreenCode",
+      "logo": "/images/suppliers/greencode.png",
+      "width": 520
+    },
+    {
+      "name": "Mystifly",
+      "logo": "/images/suppliers/mystifly.png",
+      "width": 520
+    },
+    {
+      "name": "TravelFusion",
+      "logo": "/images/suppliers/travelfusion.png",
+      "width": 1020
+    },
+    {
+      "name": "TravelsUp",
+      "logo": "/images/suppliers/travelsup.png",
+      "width": 520
+    },
+    {
+      "name": "Ucuza Bilet",
+      "logo": "/images/suppliers/ucuzabilet.png",
+      "width": 520
+    },
+    {
+      "name": "JoinUp",
+      "logo": "/images/suppliers/joinup.png",
+      "width": 520
+    },
+    {
+      "name": "AirviaGo",
+      "logo": "/images/suppliers/airviago.png",
+      "width": 616
+    }
+  ],
   "globe": {
     "hub": {
       "name": "Istanbul",

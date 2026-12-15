@@ -6,7 +6,14 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { prefersReducedMotion, useOnceInView } from "@/components/motion/useInView";
 import { SupplierSystems } from "@/components/three/scenes";
 
-type Category = { id: string; label: string; full: string; items: string[]; logos: (string | null)[]; color: string };
+/** A logo image, 320px tall: symbols sit in a 520px frame, wordmarks in a wider one with 60px either side. */
+type Logo = { src: string; width: number };
+type Category = { id: string; label: string; full: string; items: string[]; logos: (Logo | null)[]; color: string };
+
+const LOGO_H = 38; // px the 320px-tall logo images are drawn at
+
+/** Width of a badge's logo box: symbols are cropped to their mark, wordmarks keep their full width. */
+const logoBox = (l: Logo) => (l.width <= 520 ? 40 : Math.round(((l.width - 120) * LOGO_H) / 320) + 10);
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
@@ -184,10 +191,19 @@ function CategorySection({
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--c)_16%,#fff)]"
+                      className="flex h-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--c)_16%,#fff)]"
+                      style={{ width: logo ? logoBox(logo) : 40 }}
                     >
                       {logo ? (
-                        <Image src={logo} alt="" width={520} height={320} sizes="64px" className="logo-mono h-[38px] w-auto max-w-none" />
+                        <Image
+                          src={logo.src}
+                          alt=""
+                          width={logo.width}
+                          height={320}
+                          sizes={`${Math.round((logo.width * LOGO_H) / 320)}px`}
+                          className="logo-mono w-auto max-w-none"
+                          style={{ height: LOGO_H }}
+                        />
                       ) : (
                         <span className="text-[11px] font-bold tracking-tight text-[var(--ct)]">{initials(name)}</span>
                       )}
