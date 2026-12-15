@@ -193,11 +193,13 @@ function Systems({
   active,
   labels,
   scroll,
+  revealed,
 }: {
   categories: SystemCategory[];
   active: number;
   labels: RefObject<(HTMLDivElement | null)[]>;
   scroll?: RefObject<number>;
+  revealed: boolean;
 }) {
   const { size, camera, invalidate, clock } = useThree();
   const reduced = useMemo(() => prefersReducedMotion(), []);
@@ -238,7 +240,13 @@ function Systems({
   const pointer = useRef({ x: 0, y: 0 });
 
   // switching formations: the old one falls in, the new one bursts out
-  const state = useRef({ cur: active, prev: active, at: 0 });
+  // until revealed everything waits inside the core; revealing bursts the formation out
+  const state = useRef({ cur: active, prev: active, at: revealed ? 0 : Infinity });
+  useEffect(() => {
+    if (!revealed || state.current.at !== Infinity) return;
+    state.current.at = clock.elapsedTime;
+    invalidate();
+  }, [revealed, clock, invalidate]);
   useEffect(() => {
     const s = state.current;
     if (s.cur === active) return;
@@ -302,6 +310,7 @@ function Systems({
       lf: new Float32Array(POOL),
       lw: new Float32Array(POOL),
       lh: new Float32Array(POOL),
+      lz: new Int16Array(POOL).fill(-1), // last z-index written, so it is only set on change
       lastCat: -1,
       wind: 0, // scroll position, eased
     }),
@@ -349,17 +358,18 @@ function Systems({
     }
 
     // formations: turn, spin, and fade their guides
-    formations.forEach((f, fi) => {
+    for (let fi = 0; fi < formations.length; fi++) {
+      const f = formations[fi];
       const shown =
         fi === s.cur ? clamp01((since - (s.prev === s.cur ? 0 : IMPLODE * 0.8)) / 0.8) : fi === s.prev ? 1 - fall : 0;
       f.root.visible = shown > 0.001;
-      if (!f.root.visible) return;
+      if (!f.root.visible) continue;
       f.root.rotation.y = (f.turn ?? 0) * tt;
-      f.rings.forEach((r) => {
+      for (const r of f.rings) {
         r.spinGroup.rotation.y = (r.spin ?? 0) * tt;
         (r.line.material as LineBasicMaterial).opacity = shown * (r.nodes === false ? 0.35 : 0.55);
-      });
-    });
+      }
+    }
 
     // name positions: fall from the old formation into the core, then burst out to the new one
     for (let k = 0; k < POOL; k++) {
@@ -452,7 +462,7 @@ function Systems({
     }
     if (wave.current) {
       const wv = clamp01((since - IMPLODE * 0.9) / 1.2);
-      const on = s.prev !== s.cur && wv > 0 && wv < 1;
+      const on = wv > 0 && wv < 1;
       wave.current.visible = on;
       wave.current.scale.setScalar(0.4 + easeOutBack(Math.min(1, wv)) * 4.5);
       const m = wave.current.material as MeshBasicMaterial;
@@ -488,7 +498,7 @@ function Systems({
     if (g) g.updateWorldMatrix(true, false);
     const tags = labels.current;
     if (tags && g) {
-      const { lx, ly, lo, la, lf, lw, lh } = scratch;
+      const { lx, ly, lo, la, lf, lw, lh, lz } = scratch;
       const ci = fall < 1 ? s.prev : s.cur;
       const base = offsets[ci];
       const m = categories[ci].items.length;
@@ -499,6 +509,7 @@ function Systems({
         });
         lo.fill(0);
         lw.fill(0);
+        lz.fill(-1);
         scratch.lastCat = ci;
       }
       for (let k = 0; k < m; k++) {
@@ -534,11 +545,15 @@ function Systems({
         if (!el) continue;
         // keep every tag inside the stage
         const half = lh[k] / 2 + 4;
-        lo[k] = Math.min(size.height - half - 40, Math.max(half, ly[k] + lo[k])) - ly[k];
+        lo[k] = Math.min(size.height - half - 8, Math.max(half, ly[k] + lo[k])) - ly[k];
         lx[k] = Math.min(size.width - lw[k] / 2 - 4, Math.max(lw[k] / 2 + 4, lx[k]));
         el.style.transform = `translate3d(${lx[k].toFixed(1)}px, ${(ly[k] + lo[k]).toFixed(1)}px, 0) translate(-50%, -50%) scale(${(0.88 + lf[k] * 0.14).toFixed(3)})`;
         el.style.opacity = (la[k] * (0.68 + lf[k] * 0.32)).toFixed(3);
-        el.style.zIndex = String(10 + Math.round(lf[k] * 60));
+        const z = 10 + Math.round(lf[k] * 60);
+        if (z !== lz[k]) {
+          lz[k] = z;
+          el.style.zIndex = String(z);
+        }
       }
     }
   });
@@ -574,7 +589,7 @@ function Systems({
           <lineBasicMaterial vertexColors transparent blending={AdditiveBlending} depthWrite={false} />
         </lineSegments>
         <instancedMesh ref={nodes} args={[undefined, undefined, POOL]}>
-          <sphereGeometry args={[0.07, 20, 20]} />
+          <sphereGeometry args={[0.07, 12, 12]} />
           <meshBasicMaterial toneMapped={false} />
         </instancedMesh>
         <points ref={glow} geometry={geos.glowG}>
@@ -584,14 +599,16 @@ function Systems({
           <pointsMaterial map={tex} size={0.26} vertexColors transparent depthWrite={false} blending={AdditiveBlending} />
         </points>
 
-        <group ref={jet} visible={false}>
-          <group ref={jetBank}>
-            <Suspense fallback={<Airliner />}>
-              <AvtJet />
-              <Contrails x={-4} y={-0.27} z={0.74} />
-            </Suspense>
+        {jetIndex >= 0 && (
+          <group ref={jet} visible={false}>
+            <group ref={jetBank}>
+              <Suspense fallback={<Airliner />}>
+                <AvtJet />
+                <Contrails x={-4} y={-0.27} z={0.74} />
+              </Suspense>
+            </group>
           </group>
-        </group>
+        )}
       </group>
     </>
   );
@@ -608,12 +625,15 @@ export function SupplierSystems({
   categories,
   active,
   scroll,
+  revealed = true,
   className,
 }: {
   categories: SystemCategory[];
   active: number;
   /** Scroll position through the categories (0..n), read every frame. */
   scroll?: RefObject<number>;
+  /** False keeps the formation folded into the core; turning true bursts it out. */
+  revealed?: boolean;
   className?: string;
 }) {
   const labels = useRef<(HTMLDivElement | null)[]>([]);
@@ -622,7 +642,7 @@ export function SupplierSystems({
     <div className={`${className ?? ""} overflow-hidden`}>
       <SceneCanvas className="absolute inset-0" camera={{ position: [0, 0, 14], fov: 32 }}>
         <Lights />
-        <Systems categories={categories} active={active} labels={labels} scroll={scroll} />
+        <Systems categories={categories} active={active} labels={labels} scroll={scroll} revealed={revealed} />
       </SceneCanvas>
       {categories.map((c) =>
         c.items.map((name) => {
@@ -634,7 +654,7 @@ export function SupplierSystems({
                 labels.current[at] = el;
               }}
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-full border border-white/15 bg-ink-950/75 px-2 py-0.5 text-[10px] font-medium sm:px-2.5 sm:py-1 text-white opacity-0 shadow-[0_6px_18px_-10px_rgb(0_0_0/0.8)] backdrop-blur sm:text-[12px]"
+              className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-full border border-white/15 bg-ink-950/85 px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-[0_6px_18px_-10px_rgb(0_0_0/0.8)] sm:text-[11px]"
             >
               {name}
             </div>

@@ -1,143 +1,54 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
+  CircleGeometry,
   DoubleSide,
   type Group,
+  type InstancedMesh,
   type LineSegments,
   type Mesh,
   type MeshBasicMaterial,
+  Object3D,
+  RingGeometry,
   type Points,
-  type PointsMaterial,
-  Quaternion,
-  ShaderMaterial,
-  TorusGeometry,
   Vector3,
 } from "three";
 import { prefersReducedMotion } from "@/components/motion/useInView";
-import { Airliner } from "./Airliner";
-import { AvtJet } from "./AvtJet";
 import { makeDotTexture } from "./Career";
-import { fibonacciSphere, latLonToVec3 } from "./geo";
+import { fibonacciSphere } from "./geo";
 import SceneCanvas from "./SceneCanvas";
-import { Contrails, Lights } from "./Sky";
+import { Lights } from "./Sky";
 
 export type OrbitCategory = { id: string; label: string; items: string[]; color: string };
 
 const TAU = Math.PI * 2;
-const D2R = Math.PI / 180;
 const VIEW_H = 2 * 14 * Math.tan((32 / 2) * (Math.PI / 180));
-const R = 2.3; // globe radius
-const RING = R * 1.62; // the AirviaTech platform ring
-const HQ = { lat: 41.01, lon: 28.98 }; // Istanbul
-const FACE_YAW = -Math.PI / 2 - HQ.lon * D2R; // turns Istanbul toward the camera
-const FACE_TILT = 0.5;
-const TRAIL = 14; // segments per supply stream
-const GAP = 0.05; // rad between category arcs
-const DUST = 420;
+const R = 1.8; // radius of the assembled sphere
+const LINKS = 3; // bonds per tile to its nearest neighbours
+const DOCK_START = 0.25; // s
+const DOCK_SPREAD = 2.2; // s over which the tiles arrive
+const DOCK_TIME = 1.3; // s per tile flight
+const CYCLE = 1.7; // s per undock / redock
+const DUST = 300;
+const BODY = new Color("#161c44");
 
 const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3);
 const easeOutBack = (x: number) => {
   const y = clamp01(x) - 1;
-  return 1 + 2.4 * y * y * y + 1.4 * y * y;
+  return 1 + 2.2 * y * y * y + 1.2 * y * y;
 };
 /** 0 at the top of the page, 1 once the first screen has scrolled away. */
 const climb = () => Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-const merc = (lat: number) => (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-
-/* ── Land: the flight map's coastlines (Europe, Middle East, North Africa) as dots on the globe ── */
-
-type MapData = { k: number; origin: [number, number]; land: { hole: boolean; pts: number[] }[] };
-
-const smooth = (a: number, b: number, x: number) => {
-  const t = clamp01((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-
-/** Land dots on the globe, with a brightness that fades out toward the edges of the map data. */
-function landOnGlobe(data: MapData): { pos: Float32Array; col: Float32Array } {
-  const [lon0, lat0] = data.origin;
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const ring of data.land)
-    for (let i = 0; i < ring.pts.length; i += 2) {
-      x0 = Math.min(x0, ring.pts[i]);
-      x1 = Math.max(x1, ring.pts[i]);
-      y0 = Math.min(y0, ring.pts[i + 1]);
-      y1 = Math.max(y1, ring.pts[i + 1]);
-    }
-  const px = 40;
-  const cv = document.createElement("canvas");
-  cv.width = Math.ceil((x1 - x0) * px);
-  cv.height = Math.ceil((y1 - y0) * px);
-  const ctx = cv.getContext("2d", { willReadFrequently: true })!;
-  ctx.beginPath();
-  for (const ring of data.land) {
-    for (let i = 0; i < ring.pts.length; i += 2) {
-      const X = (ring.pts[i] - x0) * px;
-      const Y = (ring.pts[i + 1] - y0) * px;
-      if (i === 0) ctx.moveTo(X, Y);
-      else ctx.lineTo(X, Y);
-    }
-    ctx.closePath();
-  }
-  ctx.fillStyle = "#fff";
-  ctx.fill("evenodd");
-  const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
-  const out: number[] = [];
-  const col: number[] = [];
-  const tint = new Color("#9fd6e8");
-  const lonA = lon0 + x0 / data.k;
-  const lonB = lon0 + x1 / data.k;
-  const m0 = merc(lat0);
-  for (let lat = -10; lat <= 72; lat += 0.85) {
-    const step = 0.85 / Math.max(0.2, Math.cos(lat * D2R));
-    for (let lon = -30; lon <= 80; lon += step) {
-      const x = (lon - lon0) * data.k;
-      const y = -(merc(lat) - m0) * data.k; // map units, north negative
-      if (x < x0 || x >= x1 || y < y0 || y >= y1) continue;
-      const X = Math.floor((x - x0) * px);
-      const Y = Math.floor((y - y0) * px);
-      if (img[(Y * cv.width + X) * 4 + 3] > 128) {
-        const v = latLonToVec3(lat, lon, R * 1.004);
-        out.push(v.x, v.y, v.z);
-        // the data covers Europe, the Middle East and North Africa: let it melt into the globe at its edges
-        const latS = -(y1 / data.k);
-        const fade =
-          smooth(0, 1, (merc(lat) - m0 - latS) / 9) *
-          smooth(0, 1, (-(y0 / data.k) - (merc(lat) - m0)) / 9) *
-          smooth(0, 1, (lon - lonA) / 10) *
-          smooth(0, 1, (lonB - lon) / 10);
-        col.push(tint.r * fade, tint.g * fade, tint.b * fade);
-      }
-    }
-  }
-  return { pos: new Float32Array(out), col: new Float32Array(col) };
-}
-
-function useLand() {
-  const [land, setLand] = useState<{ pos: Float32Array; col: Float32Array } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch("/data/flightmap.json")
-      .then((r) => r.json())
-      .then((d: MapData) => alive && setLand(landOnGlobe(d)))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return land;
-}
 
 function usePointer() {
   const pointer = useRef({ x: 0, y: 0 });
@@ -152,266 +63,244 @@ function usePointer() {
   return pointer;
 }
 
-/** Soft atmosphere: brightest at the globe's rim. */
-function atmosphere(color: string) {
-  return new ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    uniforms: { color: { value: new Color(color) }, strength: { value: 0 } },
-    vertexShader: `varying vec3 vN; varying vec3 vV;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vN = normalize(normalMatrix * normal);
-        vV = normalize(-mv.xyz);
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `uniform vec3 color; uniform float strength; varying vec3 vN; varying vec3 vV;
-      void main() {
-        float f = pow(1.0 - abs(dot(vN, vV)), 4.0) * strength;
-        gl_FragColor = vec4(color * f, f);
-      }`,
-  });
-}
+type Tile = { name: string; cat: number; normal: Vector3; from: Vector3; spin: number; at: number; links: number[] };
 
-/* ── Scene ───────────────────────────────────────────── */
-
-function Ecosystem({ categories, labels }: { categories: OrbitCategory[]; labels: RefObject<(HTMLDivElement | null)[]> }) {
+function Assembly({ categories, tag }: { categories: OrbitCategory[]; tag: RefObject<HTMLDivElement | null> }) {
   const { size, camera } = useThree();
   const pointer = usePointer();
   const reduced = useMemo(() => prefersReducedMotion(), []);
   const tex = useMemo(() => makeDotTexture(), []);
-  const land = useLand();
 
   const root = useRef<Group>(null);
-  const globe = useRef<Group>(null);
-  const ringTilt = useRef<Group>(null);
-  const ringSpin = useRef<Group>(null);
-  const oceanMat = useRef<PointsMaterial>(null);
-  const landMat = useRef<PointsMaterial>(null);
-  const beacon = useRef<Mesh>(null);
-  const streams = useRef<LineSegments>(null);
-  const ticks = useRef<Points>(null);
-  const jet = useRef<Group>(null);
+  const sphere = useRef<Group>(null);
+  const tiles = useRef<InstancedMesh>(null);
+  const frames = useRef<InstancedMesh>(null);
+  const bonds = useRef<LineSegments>(null);
+  const core = useRef<Mesh>(null);
+  const halo = useRef<Mesh>(null);
+  const shell = useRef<Mesh>(null);
+  const ring = useRef<Group>(null);
+  const spark = useRef<Mesh>(null);
   const dust = useRef<Points>(null);
-  const air = useMemo(() => atmosphere("#67bad5"), []);
-  useEffect(() => () => air.dispose(), [air]);
 
-  // the platform ring: one arc per category, its length set by how many suppliers it holds
-  const total = categories.reduce((a, c) => a + c.items.length, 0);
-  const arcs = useMemo(() => {
-    const free = TAU - GAP * categories.length;
-    let a = 0;
-    return categories.map((c) => {
-      const len = (free * c.items.length) / Math.max(1, total);
-      const arc = { ...c, start: a, len, colour: new Color(c.color), geo: new TorusGeometry(RING, 0.018, 6, Math.max(12, Math.round(len * 40)), len) };
-      a += len + GAP;
-      return arc;
-    });
-  }, [categories, total]);
-  useEffect(() => () => arcs.forEach((a) => a.geo.dispose()), [arcs]);
+  const colours = useMemo(() => categories.map((c) => new Color(c.color)), [categories]);
 
-  // every supplier: a source on the globe and a tick on its category's arc
-  const suppliers = useMemo(() => {
-    const dirs = fibonacciSphere(total, 1);
-    const list: { src: Vector3; tick: Vector3; colour: Color; period: number; phase: number }[] = [];
-    let i = 0;
-    arcs.forEach((arc) => {
-      arc.items.forEach((_, j) => {
-        const a = arc.start + ((j + 0.5) / arc.items.length) * arc.len;
-        list.push({
-          src: dirs[(i * 29) % total].clone().multiplyScalar(R * 1.01), // scattered, so colours mix over the globe
-          tick: new Vector3(Math.cos(a) * RING, Math.sin(a) * RING, 0),
-          colour: arc.colour,
-          period: 2.4 + hash(i) * 2.2,
-          phase: hash(i + 17) * 6,
-        });
-        i++;
-      });
+  // one hexagonal tile per supplier, its place on the sphere spread so the categories mix
+  const list = useMemo<Tile[]>(() => {
+    const names = categories.flatMap((c, ci) => c.items.map((name) => ({ name, cat: ci })));
+    const n = names.length;
+    const slots = fibonacciSphere(n, 1);
+    const out = names.map((s, i) => {
+      const normal = slots[(i * 29) % n].clone();
+      const a = hash(i) * TAU;
+      const b = (hash(i + 5) - 0.5) * Math.PI;
+      return {
+        ...s,
+        normal,
+        from: new Vector3(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)).multiplyScalar(9 + hash(i + 9) * 4),
+        spin: (hash(i + 3) - 0.5) * 8,
+        at: DOCK_START + hash(i + 11) * DOCK_SPREAD,
+        links: [] as number[],
+      };
     });
-    return list;
-  }, [arcs, total]);
+    // bonds to the nearest neighbours on the sphere
+    out.forEach((tile, i) => {
+      tile.links = out
+        .map((o, j) => ({ j, d: i === j ? 9 : tile.normal.distanceToSquared(o.normal) }))
+        .sort((p, q) => p.d - q.d)
+        .slice(0, LINKS)
+        .map((x) => x.j)
+        .filter((j) => j > i || !out[j].links.includes(i));
+    });
+    return out;
+  }, [categories]);
+
+  const bondCount = useMemo(() => list.reduce((a, t) => a + t.links.length, 0), [list]);
+  // a hexagonal cell: a dark glass fill and a neon frame in the category colour
+  const hex = useMemo(() => ({ fill: new CircleGeometry(0.25, 6), frame: new RingGeometry(0.25, 0.3, 6, 1) }), []);
+  useEffect(
+    () => () => {
+      hex.fill.dispose();
+      hex.frame.dispose();
+    },
+    [hex],
+  );
 
   const geos = useMemo(() => {
-    const ocean = new BufferGeometry();
-    const pts = fibonacciSphere(2400, R * 1.002);
-    ocean.setAttribute("position", new BufferAttribute(new Float32Array(pts.flatMap((v) => [v.x, v.y, v.z])), 3));
-    const stream = new BufferGeometry();
-    stream.setAttribute("position", new BufferAttribute(new Float32Array(total * TRAIL * 6), 3));
-    stream.setAttribute("color", new BufferAttribute(new Float32Array(total * TRAIL * 6), 3));
-    const tick = new BufferGeometry();
-    tick.setAttribute("position", new BufferAttribute(new Float32Array(total * 3), 3));
-    tick.setAttribute("color", new BufferAttribute(new Float32Array(total * 3), 3));
+    const bond = new BufferGeometry();
+    bond.setAttribute("position", new BufferAttribute(new Float32Array(bondCount * 6), 3));
+    bond.setAttribute("color", new BufferAttribute(new Float32Array(bondCount * 6), 3));
     const d = new Float32Array(DUST * 3);
     for (let k = 0; k < DUST; k++) {
-      const r = 6 + hash(k) * 10;
+      const r = 4 + hash(k) * 9;
       const a = hash(k + 1) * TAU;
       const b = (hash(k + 2) - 0.5) * Math.PI;
-      d.set([Math.cos(a) * Math.cos(b) * r, Math.sin(b) * r * 0.6, Math.sin(a) * Math.cos(b) * r - 6], k * 3);
+      d.set([Math.cos(a) * Math.cos(b) * r, Math.sin(b) * r * 0.6, Math.sin(a) * Math.cos(b) * r - 4], k * 3);
     }
     const dustG = new BufferGeometry();
     dustG.setAttribute("position", new BufferAttribute(d, 3));
-    return { ocean, stream, tick, dustG };
-  }, [total]);
-  const landGeo = useMemo(() => {
-    if (!land) return null;
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(land.pos, 3));
-    g.setAttribute("color", new BufferAttribute(land.col, 3));
-    return g;
-  }, [land]);
-  useEffect(() => () => landGeo?.dispose(), [landGeo]);
-
-  const hq = useMemo(() => {
-    const p = latLonToVec3(HQ.lat, HQ.lon, R * 1.012);
-    return { pos: p, facing: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), p.clone().normalize()) };
-  }, []);
+    return { bond, dustG };
+  }, [bondCount]);
 
   const desktop = size.width >= 1024;
   const viewW = (VIEW_H * size.width) / size.height;
   const layout = desktop
-    ? { x: viewW * 0.29, y: -0.4, s: Math.min(0.95, viewW / 14) }
-    : { x: 0, y: VIEW_H * (0.5 - 235 / size.height), s: Math.min(0.58, viewW / 9.6) };
+    ? { x: viewW * 0.26, y: -0.1, s: Math.min(1, viewW / 13) }
+    : { x: 0, y: VIEW_H * (0.5 - 290 / size.height), s: Math.min(0.68, viewW / 6.4) };
 
   const scratch = useMemo(
     () => ({
-      s: new Vector3(),
-      e: new Vector3(),
-      c: new Vector3(),
-      p: new Vector3(),
-      qg: new Quaternion(),
-      qr: new Quaternion(),
+      dummy: new Object3D(),
+      v: new Vector3(),
+      w: new Vector3(),
+      axis: new Vector3(),
       col: new Color(),
-      centre: new Vector3(),
-      edge: new Vector3(),
+      pos: new Float32Array(list.length * 3),
+      lastTag: -1,
+      cycle: -1,
+      live: -1,
     }),
-    [],
+    [list.length],
   );
 
   useFrame((state) => {
-    const { s, e, c, p, qg, qr, col, centre, edge } = scratch;
-    const t = reduced ? 7 : state.clock.elapsedTime;
+    const { dummy, v, w, axis, col, pos } = scratch;
+    const t = reduced ? 9 : state.clock.elapsedTime;
     const up = climb();
-    const enter = easeOut(t / 1.8);
+    const assembled = clamp01((t - DOCK_START - DOCK_SPREAD) / DOCK_TIME);
 
     const r = root.current;
     if (r) {
-      r.position.set(layout.x + pointer.current.x * 0.3, layout.y + up * 2.4 - pointer.current.y * 0.18, 0);
-      r.scale.setScalar(layout.s * (0.9 + enter * 0.1));
+      r.position.set(layout.x + pointer.current.x * 0.3, layout.y + up * 2.2 - pointer.current.y * 0.2, 0);
+      r.scale.setScalar(layout.s * (1 - up * 0.15));
     }
-    const g = globe.current;
-    if (g) {
-      g.rotation.x = FACE_TILT + pointer.current.y * 0.12;
-      g.rotation.y = FACE_YAW + Math.sin(t * 0.11) * 0.38 + pointer.current.x * 0.25;
-    }
-    if (oceanMat.current) oceanMat.current.opacity = 0.45 * enter;
-    if (landMat.current) landMat.current.opacity = 0.95 * easeOut((t - 0.3) / 1.6);
-    air.uniforms.strength.value = 0.9 * enter;
-
-    // Istanbul: AirviaTech's beacon
-    const b = beacon.current;
-    if (b) {
-      const u = (t * 0.55) % 1;
-      b.scale.setScalar(1 + u * 3.2);
-      (b.material as MeshBasicMaterial).opacity = 0.8 * (1 - u) * enter;
+    const sp = sphere.current;
+    if (sp) {
+      sp.rotation.y = t * 0.16 + pointer.current.x * 0.4;
+      sp.rotation.x = 0.25 + Math.sin(t * 0.2) * 0.1 + pointer.current.y * 0.25;
     }
 
-    // the platform ring grows in, tilts as the page scrolls, and slowly turns
-    const grow = Math.max(0.001, easeOutBack((t - 0.6) / 1.5));
-    const rt = ringTilt.current;
-    const rs = ringSpin.current;
-    if (rt) {
-      rt.rotation.set(1.28 + up * 0.25 + pointer.current.y * 0.06, 0, -0.34 + pointer.current.x * 0.05);
-      rt.scale.setScalar(grow);
-    }
-    if (rs) rs.rotation.z = t * 0.045;
-    if (jet.current) {
-      const a = t * 0.3 + 2;
-      jet.current.position.set(Math.cos(a) * RING * 1.07, Math.sin(a) * RING * 1.07, 0.06);
-      jet.current.rotation.z = a + Math.PI / 2;
-      jet.current.visible = t > 1.2;
-    }
-
-    // supply streams: comets from the globe up to their supplier's tick on the ring
-    if (g && rt && rs) {
-      qg.copy(g.quaternion);
-      qr.copy(rt.quaternion).multiply(rs.quaternion);
-      const sa = geos.stream.getAttribute("position") as BufferAttribute;
-      const sc = geos.stream.getAttribute("color") as BufferAttribute;
-      const ta = geos.tick.getAttribute("position") as BufferAttribute;
-      const tc = geos.tick.getAttribute("color") as BufferAttribute;
-      for (let i = 0; i < suppliers.length; i++) {
-        const sp = suppliers[i];
-        s.copy(sp.src).applyQuaternion(qg);
-        e.copy(sp.tick).applyQuaternion(qr).multiplyScalar(grow);
-        ta.setXYZ(i, e.x, e.y, e.z);
-        // bend the stream outward through a point above the globe
-        c.copy(s).add(e).multiplyScalar(0.5).normalize().multiplyScalar(R * 1.95);
-        const head = t < 1.8 ? -1 : ((t - 1.8 + sp.phase) % sp.period) / 1.5; // 1.5 s to climb, then rest
-        const front = s.z > R * 0.15; // only from the side facing us
-        const hit = head > 1 && head < 1.5 ? 1 - (head - 1) / 0.5 : 0;
-        const base = (0.45 + hit * 1.6) * Math.min(1, grow);
-        col.copy(sp.colour);
-        tc.setXYZ(i, col.r * base, col.g * base, col.b * base);
-        for (let k = 0; k < TRAIL; k++) {
-          const v0 = head - 0.42 * (1 - k / TRAIL);
-          const v1 = head - 0.42 * (1 - (k + 1) / TRAIL);
-          const idx = (i * TRAIL + k) * 2;
-          if (!front || head < 0 || v1 <= 0 || v0 >= 1) {
-            sa.setXYZ(idx, 0, 0, 0);
-            sa.setXYZ(idx + 1, 0, 0, 0);
-            sc.setXYZ(idx, 0, 0, 0);
-            sc.setXYZ(idx + 1, 0, 0, 0);
-            continue;
-          }
-          for (let q = 0; q < 2; q++) {
-            const u = clamp01(q ? v1 : v0);
-            const m = 1 - u;
-            // quadratic Bézier s → c → e
-            p.set(
-              m * m * s.x + 2 * m * u * c.x + u * u * e.x,
-              m * m * s.y + 2 * m * u * c.y + u * u * e.y,
-              m * m * s.z + 2 * m * u * c.z + u * u * e.z,
-            );
-            sa.setXYZ(idx + q, p.x, p.y, p.z);
-            const fade = ((k + q) / TRAIL) * 2.4;
-            sc.setXYZ(idx + q, col.r * fade, col.g * fade, col.b * fade);
+    // which supplier is undocking right now
+    const cycleNo = Math.floor(Math.max(0, t - 4) / CYCLE);
+    const cycleU = (Math.max(0, t - 4) % CYCLE) / CYCLE;
+    // at the start of each cycle pick a supplier on the side facing us, so its name can show
+    if (cycleNo !== scratch.cycle && sp) {
+      scratch.cycle = cycleNo;
+      scratch.live = -1;
+      if (t > 4 && !reduced) {
+        const start = Math.floor(hash(cycleNo * 7 + 1) * list.length);
+        for (let k = 0; k < list.length; k++) {
+          const i = (start + k * 7) % list.length;
+          if (v.copy(list[i].normal).applyQuaternion(sp.quaternion).z > 0.45) {
+            scratch.live = i;
+            break;
           }
         }
       }
-      sa.needsUpdate = true;
-      sc.needsUpdate = true;
-      ta.needsUpdate = true;
-      tc.needsUpdate = true;
     }
-    if (dust.current) dust.current.rotation.y = t * 0.008;
+    const live = scratch.live;
 
-    // category tags ride the middle of their arcs; dimmed while the globe hides them
-    const tags = labels.current;
-    if (tags && r && rt && rs) {
-      r.updateWorldMatrix(true, false);
-      centre.set(0, 0, 0).applyMatrix4(r.matrixWorld);
-      edge.set(R, 0, 0).applyMatrix4(r.matrixWorld);
-      const cz = centre.z;
-      centre.project(camera);
-      edge.project(camera);
-      const globePx = Math.abs(edge.x - centre.x) * size.width * 0.5;
-      const gx = ((centre.x + 1) / 2) * size.width;
-      const gy = ((1 - centre.y) / 2) * size.height;
-      for (let i = 0; i < arcs.length; i++) {
-        const el = tags[i];
-        if (!el) continue;
-        const a = arcs[i].start + arcs[i].len / 2;
-        p.set(Math.cos(a) * RING * 1.13, Math.sin(a) * RING * 1.13, 0).applyQuaternion(qr).multiplyScalar(grow);
-        p.applyMatrix4(r.matrixWorld);
-        const behind = p.z < cz;
-        p.project(camera);
-        const x = ((p.x + 1) / 2) * size.width;
-        const y = ((1 - p.y) / 2) * size.height;
-        const hidden = behind && Math.hypot(x - gx, y - gy) < globePx;
-        const show = t > 2 && y > 100 && y < size.height - 20 && x > 10 && x < size.width - 10;
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        el.style.opacity = show ? (hidden ? "0.18" : behind ? "0.6" : "1") : "0";
+    // "connect" wave: a band of light sweeping across the sphere
+    const wave = -1.4 + ((t * 0.28) % 1) * 3.2;
+    axis.set(Math.sin(t * 0.13), 0.55, Math.cos(t * 0.13)).normalize();
+
+    const mesh = tiles.current;
+    const edge = frames.current;
+    if (mesh && edge) {
+      for (let i = 0; i < list.length; i++) {
+        const tile = list[i];
+        const u = clamp01((t - tile.at) / DOCK_TIME);
+        const e = easeOutBack(u);
+        // home on the sphere, plus a lift while this tile undocks and redocks
+        const lift = i === live ? Math.sin(cycleU * Math.PI) * 0.75 : 0;
+        v.copy(tile.normal).multiplyScalar(R + lift);
+        // fly in from far away along a curve, spinning
+        w.copy(tile.from).lerp(v, e);
+        w.addScaledVector(tile.normal, Math.sin(u * Math.PI) * 1.2);
+        pos[i * 3] = w.x;
+        pos[i * 3 + 1] = w.y;
+        pos[i * 3 + 2] = w.z;
+        dummy.position.copy(w);
+        dummy.lookAt(v.copy(w).add(tile.normal));
+        dummy.rotateZ((1 - e) * tile.spin + (i === live ? cycleU * Math.PI * 2 : 0));
+        dummy.scale.setScalar(u > 0 ? 0.35 + Math.min(1, u * 1.6) * 0.65 : 0.0001);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+        edge.setMatrixAt(i, dummy.matrix);
+        const band = Math.exp(-Math.pow(tile.normal.dot(axis) - wave, 2) / 0.025) * assembled;
+        const flash = i === live ? Math.sin(cycleU * Math.PI) : 0;
+        edge.setColorAt(i, col.copy(colours[tile.cat]).multiplyScalar(1.1 + band * 1.6 + flash * 1.5));
+        mesh.setColorAt(i, col.copy(BODY).lerp(colours[tile.cat], 0.16 + band * 0.45 + flash * 0.7));
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      edge.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (edge.instanceColor) edge.instanceColor.needsUpdate = true;
+    }
+
+    // bonds between neighbours, once both have docked
+    const ba = geos.bond.getAttribute("position") as BufferAttribute;
+    const bc = geos.bond.getAttribute("color") as BufferAttribute;
+    let s = 0;
+    for (let i = 0; i < list.length; i++) {
+      const tile = list[i];
+      for (const j of tile.links) {
+        const on = clamp01((t - Math.max(tile.at, list[j].at) - DOCK_TIME * 0.8) / 0.6);
+        ba.setXYZ(s * 2, pos[i * 3] * 0.985, pos[i * 3 + 1] * 0.985, pos[i * 3 + 2] * 0.985);
+        ba.setXYZ(s * 2 + 1, pos[j * 3] * 0.985, pos[j * 3 + 1] * 0.985, pos[j * 3 + 2] * 0.985);
+        const ci = colours[tile.cat];
+        const cj = colours[list[j].cat];
+        const k = on * 0.55;
+        bc.setXYZ(s * 2, ci.r * k, ci.g * k, ci.b * k);
+        bc.setXYZ(s * 2 + 1, cj.r * k, cj.g * k, cj.b * k);
+        s++;
+      }
+    }
+    ba.needsUpdate = true;
+    bc.needsUpdate = true;
+
+    // the AirviaTech core brightens as the sphere completes
+    const beat = Math.pow(Math.max(0, Math.sin(t * 2.2)), 10);
+    if (core.current) core.current.scale.setScalar(0.4 + assembled * 0.6 + beat * 0.08);
+    if (halo.current) {
+      halo.current.scale.setScalar((1.8 + beat * 0.4) * (0.5 + assembled * 0.5));
+      (halo.current.material as MeshBasicMaterial).opacity = 0.12 + assembled * 0.14 + beat * 0.1;
+    }
+    if (shell.current) shell.current.rotation.set(t * 0.1, -t * 0.14, 0);
+    if (ring.current) {
+      ring.current.rotation.set(1.2 + pointer.current.y * 0.1, 0, -0.35 + Math.sin(t * 0.15) * 0.05);
+      ring.current.scale.setScalar(Math.max(0.001, easeOutBack((t - 2.2) / 1.4)));
+    }
+    if (spark.current) {
+      const a = t * 0.9;
+      spark.current.position.set(Math.cos(a) * R * 1.55, Math.sin(a) * R * 1.55, 0);
+    }
+    if (dust.current) dust.current.rotation.y = t * 0.01;
+
+    // name tag of the supplier redocking
+    const el = tag.current;
+    if (el && r) {
+      if (live !== scratch.lastTag) {
+        scratch.lastTag = live;
+        if (live >= 0) {
+          const tile = list[live];
+          const c = categories[tile.cat];
+          (el.children[0] as HTMLElement).style.background = c.color;
+          (el.children[1] as HTMLElement).textContent = tile.name;
+          (el.children[2] as HTMLElement).textContent = c.label;
+        }
+      }
+      if (live < 0 || !sp) el.style.opacity = "0";
+      else {
+        sp.updateWorldMatrix(true, false);
+        v.set(pos[live * 3], pos[live * 3 + 1], pos[live * 3 + 2]).applyMatrix4(sp.matrixWorld);
+        const facing = v.z > -0.6; // only while on our side
+        v.project(camera);
+        const x = ((v.x + 1) / 2) * size.width;
+        const y = ((1 - v.y) / 2) * size.height;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -170%)`;
+        // hidden behind the sphere or up under the header and breadcrumb
+        el.style.opacity = facing && y > 170 ? Math.min(1, Math.sin(cycleU * Math.PI) * 2.2).toFixed(3) : "0";
       }
     }
   });
@@ -422,96 +311,71 @@ function Ecosystem({ categories, labels }: { categories: OrbitCategory[]; labels
         <pointsMaterial map={tex} size={0.06} color="#9fd6e8" transparent opacity={0.45} depthWrite={false} blending={AdditiveBlending} />
       </points>
       <group ref={root} position={[layout.x, layout.y, 0]} scale={layout.s}>
-        <group ref={globe} rotation={[FACE_TILT, FACE_YAW, 0]}>
-          {/* solid core hides what passes behind the globe */}
+        {/* the core lights the tiles from inside */}
+        <pointLight intensity={6} distance={6} color="#ff8a80" />
+        <group ref={sphere}>
+          <mesh ref={core}>
+            <icosahedronGeometry args={[0.42, 4]} />
+            <meshBasicMaterial color="#ffffff" toneMapped={false} />
+          </mesh>
+          <mesh ref={halo}>
+            <icosahedronGeometry args={[0.42, 3]} />
+            <meshBasicMaterial color="#ff5a5f" transparent opacity={0.15} blending={AdditiveBlending} depthWrite={false} />
+          </mesh>
+          <mesh ref={shell} scale={2.3}>
+            <icosahedronGeometry args={[0.42, 1]} />
+            <meshBasicMaterial color="#67bad5" wireframe transparent opacity={0.18} />
+          </mesh>
+          <lineSegments ref={bonds} geometry={geos.bond}>
+            <lineBasicMaterial vertexColors transparent blending={AdditiveBlending} depthWrite={false} />
+          </lineSegments>
+          <instancedMesh ref={tiles} args={[hex.fill, undefined, list.length]}>
+            <meshBasicMaterial transparent opacity={0.82} side={DoubleSide} depthWrite={false} toneMapped={false} />
+          </instancedMesh>
+          <instancedMesh ref={frames} args={[hex.frame, undefined, list.length]}>
+            <meshBasicMaterial side={DoubleSide} toneMapped={false} />
+          </instancedMesh>
+        </group>
+        {/* a single orbit with a spark on it, the platform's pulse */}
+        <group ref={ring}>
           <mesh>
-            <sphereGeometry args={[R * 0.99, 64, 64]} />
-            <meshBasicMaterial color="#141a3e" />
+            <torusGeometry args={[R * 1.55, 0.008, 6, 160]} />
+            <meshBasicMaterial color="#ff5a5f" transparent opacity={0.4} toneMapped={false} />
           </mesh>
-          <points geometry={geos.ocean}>
-            <pointsMaterial ref={oceanMat} map={tex} size={0.05} color="#7f93cc" transparent opacity={0} depthWrite={false} />
-          </points>
-          {landGeo && (
-            <points geometry={landGeo}>
-              <pointsMaterial ref={landMat} map={tex} size={0.075} vertexColors transparent opacity={0} depthWrite={false} blending={AdditiveBlending} />
-            </points>
-          )}
-          <mesh position={hq.pos} quaternion={hq.facing}>
-            <circleGeometry args={[0.045, 24]} />
-            <meshBasicMaterial color="#ff5a5f" toneMapped={false} />
-          </mesh>
-          <mesh ref={beacon} position={hq.pos} quaternion={hq.facing}>
-            <ringGeometry args={[0.07, 0.09, 40]} />
-            <meshBasicMaterial color="#ff5a5f" transparent side={DoubleSide} depthWrite={false} />
+          <mesh ref={spark}>
+            <sphereGeometry args={[0.07, 16, 16]} />
+            <meshBasicMaterial color="#ffffff" toneMapped={false} />
           </mesh>
         </group>
-        <mesh scale={1.08} material={air}>
-          <sphereGeometry args={[R, 64, 64]} />
-        </mesh>
-
-        {/* AirviaTech platform ring */}
-        <group ref={ringTilt}>
-          <group ref={ringSpin}>
-            {arcs.map((a) => (
-              <group key={a.id} rotation={[0, 0, a.start]}>
-                <mesh geometry={a.geo}>
-                  <meshBasicMaterial color={a.colour} toneMapped={false} />
-                </mesh>
-                <mesh geometry={a.geo} scale={[1, 1, 3]}>
-                  <meshBasicMaterial color={a.colour} transparent opacity={0.18} blending={AdditiveBlending} depthWrite={false} />
-                </mesh>
-              </group>
-            ))}
-          </group>
-          <group ref={jet} visible={false}>
-            {/* the ring tilt turns its local +Z downward, so the jet's up is -Z */}
-            <group rotation={[-Math.PI / 2, 0, 0]} scale={0.2}>
-              <Suspense fallback={<Airliner />}>
-                <AvtJet />
-                <Contrails x={-4} y={-0.27} z={0.74} />
-              </Suspense>
-            </group>
-          </group>
-        </group>
-
-        <lineSegments ref={streams} geometry={geos.stream}>
-          <lineBasicMaterial vertexColors transparent blending={AdditiveBlending} depthWrite={false} />
-        </lineSegments>
-        <points ref={ticks} geometry={geos.tick}>
-          <pointsMaterial map={tex} size={0.2} vertexColors transparent depthWrite={false} blending={AdditiveBlending} />
-        </points>
       </group>
     </>
   );
 }
 
 /**
- * Suppliers hero: a dotted globe, Istanbul's beacon turned toward us, ringed
- * by the AirviaTech platform. Each category is an arc of the ring sized by its
- * suppliers; supply streams rise from around the world into each supplier's
- * place on the ring while the AirviaTech jet laps it.
+ * Suppliers hero: every supplier is a hexagonal tile in its category's
+ * colour. The tiles fly in from all around and dock into one sphere around
+ * the AirviaTech core, bonded to their neighbours; a "connect" wave sweeps
+ * across it, and every few seconds one supplier undocks, turns and docks
+ * again, its name shown beside it.
  */
 export function SuppliersOrbit({ categories, className }: { categories: OrbitCategory[]; className?: string }) {
-  const labels = useRef<(HTMLDivElement | null)[]>([]);
+  const tag = useRef<HTMLDivElement>(null);
   return (
     <div className={`${className ?? ""} overflow-hidden`}>
       <SceneCanvas className="absolute inset-0" camera={{ position: [0, 0, 14], fov: 32 }}>
         <Lights />
-        <Ecosystem categories={categories} labels={labels} />
+        <Assembly categories={categories} tag={tag} />
       </SceneCanvas>
-      {categories.map((c, i) => (
-        <div
-          key={c.id}
-          ref={(el) => {
-            labels.current[i] = el;
-          }}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 flex select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-ink-950/70 px-2.5 py-1 opacity-0 backdrop-blur transition-opacity duration-500"
-        >
-          <span className="size-1.5 rounded-full" style={{ background: c.color, boxShadow: `0 0 8px ${c.color}` }} />
-          <span className="font-display text-[12px] font-semibold tracking-wide text-white">{c.label}</span>
-        </div>
-      ))}
+      <div
+        ref={tag}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 flex select-none items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-ink-950/75 px-3 py-1.5 opacity-0 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.8)] backdrop-blur"
+      >
+        <span className="size-2 rounded-full" />
+        <span className="font-display text-[13px] font-semibold text-white" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-mist" />
+      </div>
     </div>
   );
 }

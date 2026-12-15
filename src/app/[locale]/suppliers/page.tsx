@@ -4,7 +4,7 @@ import { SplitHeading } from "@/components/motion/SplitHeading";
 import { Eyebrow } from "@/components/sections/SectionHeading";
 import { StatsBand } from "@/components/sections/StatsBand";
 import { EcosystemMap } from "@/components/suppliers/EcosystemMap";
-import { SupplierExplorer } from "@/components/suppliers/SupplierExplorer";
+import { SupplierShowcase } from "@/components/suppliers/SupplierShowcase";
 import { SuppliersHero } from "@/components/suppliers/SuppliersHero";
 import { Rich } from "@/components/ui/Rich";
 import { getContent } from "@/lib/content";
@@ -44,15 +44,15 @@ export default async function SuppliersPage({ params }: PageProps<"/[locale]/sup
       {/* Intro, photo and figures, as on the live page */}
       <section className="tone-light panel-light section-y">
         <div className="container-x">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
             <Reveal>
-              <p className="whitespace-pre-line font-display text-2xl font-medium leading-[1.45] tracking-[-0.015em] text-white/80 sm:text-[1.85rem]">
+              <p className="whitespace-pre-line font-display text-xl font-medium leading-[1.45] tracking-[-0.015em] text-white/80 sm:text-[1.6rem]">
                 <Rich text={t.hero.text} />
               </p>
             </Reveal>
             <ParallaxImage src={t.hero.image} alt="" className="aspect-[3/2] w-full" strength={6} />
           </div>
-          <StatsBand locale={locale} items={t.stats} className="mt-14" />
+          <StatsBand locale={locale} items={t.stats} className="mt-10" />
         </div>
       </section>
 
@@ -62,11 +62,11 @@ export default async function SuppliersPage({ params }: PageProps<"/[locale]/sup
         <div className="container-x">
           <Eyebrow>{t.network.eyebrow}</Eyebrow>
           <SplitHeading className="display-md mt-5 max-w-4xl">{t.network.title}</SplitHeading>
-          <div className="mt-12">
+          <div className="mt-8 lg:mt-10">
             <EcosystemMap src={t.network.map} alt={`${t.network.eyebrow} ${t.network.title}`} width={1897} height={1250} />
           </div>
-          <div className="mt-16 lg:mt-24">
-            <SupplierExplorer categories={categories} />
+          <div className="mt-14 lg:mt-20">
+            <SupplierShowcase categories={categories} />
           </div>
         </div>
       </section>
