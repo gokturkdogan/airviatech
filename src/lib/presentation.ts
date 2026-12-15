@@ -7,4 +7,4 @@
 export const PRESENTATION_MODE = true;
 
 /** Inner pages that stay reachable in presentation mode (paths without the locale). */
-export const PRESENTATION_OPEN_PATHS = ["/about/career", "/airviatech/features", "/airviatech/infrastructure"];
+export const PRESENTATION_OPEN_PATHS = ["/about/career", "/airviatech/features", "/airviatech/infrastructure", "/suppliers"];

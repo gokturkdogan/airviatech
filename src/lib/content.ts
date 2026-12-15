@@ -2,7 +2,7 @@
  * Content layer.
  *
  * All copy lives in JSON files under `src/content/{locale}/*.json` and
- * locale-independent data (stats, contact, airlines, suppliers…) lives in
+ * locale-independent data (stats, contact, airlines…) lives in
  * `src/content/shared/site.json`. Strings may contain `{{token}}` placeholders
  * that are resolved from `site.tokens`, so a figure like the airline count is
  * changed in exactly one place.

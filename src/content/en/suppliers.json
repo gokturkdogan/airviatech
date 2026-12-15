@@ -1,29 +1,51 @@
 {
   "meta": {
     "title": "Suppliers",
-    "description": "AirviaTech's global supply ecosystem: GDS, NDC, direct XML, OTA and charter suppliers unified behind one API."
+    "description": "AirviaTech stands out as a global leader in the flight reservation ecosystem through strategic partnerships, deep integrations, and a growing network of trusted suppliers. Our unified platform enables streamlined access to the world’s most essential travel content."
   },
   "hero": {
-    "eyebrow": "Innovate – Connect – Empower",
-    "title": "A global supply ecosystem, powered by smart partnerships",
-    "text": "AirviaTech stands out in the flight reservation ecosystem through strategic partnerships, deep integrations and a growing network of trusted suppliers. Our unified platform enables streamlined access to the world's most essential travel content."
+    "label": "Suppliers",
+    "slogan": "Innovate – Connect – Empower",
+    "title": "AirviaTech Suppliers – A Global Supply Ecosystem",
+    "subtitle": "Powered by Smart Partnerships",
+    "text": "AirviaTech stands out as a global leader in the flight reservation ecosystem through strategic partnerships, deep integrations, and a growing network of trusted suppliers. Our unified platform enables streamlined access to the world’s most essential travel content.",
+    "image": "/images/photos/data-grid.jpg"
   },
-  "stats": ["yearsExperience", "dailyQueries", "launchedProjects"],
+  "stats": [
+    { "value": 20, "suffix": "", "unit": "Yr.", "label": "Year" },
+    { "value": 10, "suffix": "M", "unit": "", "label": "Daily Flight Search Query" },
+    { "value": 200, "suffix": "+", "unit": "", "label": "Launched Projects" }
+  ],
   "network": {
-    "eyebrow": "AirviaTech ecosystem",
-    "title": "Where technology meets trust",
-    "hint": "Drag to orbit · hover a node",
-    "center": "One API"
+    "eyebrow": "AIRVIATECH ECOSYSTEM:",
+    "title": "WHERE TECHNOLOGY MEETS TRUST",
+    "map": "/images/ecosystem/map-2026.jpg"
   },
-  "categories": {
-    "gds": { "label": "GDS", "full": "Global Distribution System", "text": "The world's major distribution systems, fully integrated." },
-    "ndc": { "label": "NDC", "full": "New Distribution Capability", "text": "Direct, certified NDC connections with richer content and ancillaries." },
-    "xml": { "label": "XML", "full": "Direct connection", "text": "Direct airline and LCC APIs for broader inventory." },
-    "ota": { "label": "OTA", "full": "Online travel agency", "text": "Global supplier and OTA content partners." },
-    "charter": { "label": "Charter", "full": "Charter & block seat", "text": "Charter operators and block-seat inventory." }
-  },
-  "map": {
-    "title": "The AirviaTech ecosystem map",
-    "text": "Every integration, one standardized response."
-  }
+  "categories": [
+    { "id": "gds", "label": "GDS", "full": "Global Distribution System", "items": ["Amadeus", "Travelport (Galileo)", "Sabre", "Sirena"] },
+    {
+      "id": "ndc",
+      "label": "NDC",
+      "full": "New Distribution Capability",
+      "items": ["Aegean", "Aeroflot", "AirFrance", "AJet", "Condor", "Emirates", "FreeBird", "KLM", "Olympic Air", "Pegasus", "Singapore", "SunExpress", "THY", "Vueling"]
+    },
+    {
+      "id": "xml",
+      "label": "XML",
+      "full": "Direct Connection",
+      "items": ["Air Samarkand", "AirArabia", "AJet", "BlueAir", "Corendon", "Fly Erbil", "Flyarystan", "FlyBagdat", "FlyDubai", "FlyKhy", "Flynas", "FlyOne", "FreeBird", "Hisky", "Indigo", "Jazeera", "SalamAir", "Southwind", "THY", "Transavia"]
+    },
+    {
+      "id": "ota",
+      "label": "OTA",
+      "full": "Online Travel Agency",
+      "items": ["AerTicket", "AerTuerk", "AirAys", "AirlineTools", "APG", "AsiaLuxe", "AviaCenter", "BiletBank", "BiletDukkanı", "Buranus", "CharterFly", "EnUygun", "GreenCode", "Mystifly", "Satrap", "TravelFusion", "TravelsUp", "Travelist", "Ucuza Bilet"]
+    },
+    {
+      "id": "charter",
+      "label": "Charter",
+      "full": "Charter & Block Seat",
+      "items": ["AirviaGo", "AirlineTools", "AirAys", "AsiaLuxe", "AviaCenter", "Buranus", "CharterScanners", "GreenCode", "JoinUp", "Travelist", "CharterFly", "Travel Time"]
+    }
+  ]
 }

@@ -1,29 +1,51 @@
 {
   "meta": {
     "title": "Tedarikçiler & Entegrasyonlar",
-    "description": "AirviaTech'in global tedarik ekosistemi: GDS, NDC, doğrudan XML, OTA ve charter tedarikçileri tek API altında."
+    "description": "AirviaTech, stratejik iş ortaklıkları, derin entegrasyonlar ve her geçen gün büyüyen güvenilir tedarikçi ağı sayesinde, uçuş rezervasyon ekosisteminde küresel bir lider olarak öne çıkıyor. Birleştirilmiş platform yapımız, dünyanın en değerli seyahat içeriklerine hızlı ve sorunsuz erişim imkânı sunuyor."
   },
   "hero": {
-    "eyebrow": "Yenilikçi Ol – Bağlan – Güçlen",
-    "title": "Dünya genelinden tedarikçiler, stratejik ortaklıklarla tek platformda",
-    "text": "AirviaTech; stratejik iş ortaklıkları, derin entegrasyonlar ve her geçen gün büyüyen güvenilir tedarikçi ağı sayesinde uçuş rezervasyon ekosisteminde öne çıkıyor. Birleştirilmiş platform yapımız, dünyanın en değerli seyahat içeriklerine hızlı ve sorunsuz erişim sunuyor."
+    "label": "Tedarikçiler & Entegrasyonlar",
+    "slogan": "Yenilikçi Ol – Bağlan – Güçlen",
+    "title": "AirviaTech Suppliers – Dünya Genelinden Tedarikçiler Tek Platformda",
+    "subtitle": "Stratejik Ortaklıklarla Desteklenen Güçlü Altyapı",
+    "text": "**AirviaTech**, stratejik iş ortaklıkları, derin entegrasyonlar ve her geçen gün büyüyen güvenilir tedarikçi ağı sayesinde, uçuş rezervasyon ekosisteminde **küresel bir lider** olarak öne çıkıyor.\nBirleştirilmiş platform yapımız, dünyanın en değerli seyahat içeriklerine **hızlı ve sorunsuz erişim** imkânı sunuyor.",
+    "image": "/images/photos/data-grid.jpg"
   },
-  "stats": ["yearsExperience", "dailyQueries", "launchedProjects"],
+  "stats": [
+    { "value": 20, "suffix": "", "unit": "Yr.", "label": "Year" },
+    { "value": 10, "suffix": "M", "unit": "", "label": "Daily Flight Search Query" },
+    { "value": 200, "suffix": "+", "unit": "", "label": "Launched Projects" }
+  ],
   "network": {
-    "eyebrow": "AirviaTech ekosistemi",
-    "title": "Teknolojiyi güvenle birleştiriyoruz",
-    "hint": "Döndürmek için sürükleyin · bir düğümün üzerine gelin",
-    "center": "Tek API"
+    "eyebrow": "AirviaTech Ekosistemi:",
+    "title": "Teknolojiyi Güvenle Birleştiriyoruz",
+    "map": "/images/ecosystem/map-2026.jpg"
   },
-  "categories": {
-    "gds": { "label": "GDS", "full": "Global Dağıtım Sistemi", "text": "Dünyanın önde gelen dağıtım sistemleri, tam entegre." },
-    "ndc": { "label": "NDC", "full": "New Distribution Capability", "text": "Zengin içerik ve ek hizmetlerle sertifikalı doğrudan NDC bağlantıları." },
-    "xml": { "label": "XML", "full": "Doğrudan bağlantı", "text": "Daha geniş envanter için doğrudan havayolu ve LCC API'leri." },
-    "ota": { "label": "OTA", "full": "Online seyahat acentesi", "text": "Global tedarikçi ve OTA içerik ortakları." },
-    "charter": { "label": "Charter", "full": "Charter ve blok koltuk", "text": "Charter operatörleri ve blok koltuk envanteri." }
-  },
-  "map": {
-    "title": "AirviaTech ekosistem haritası",
-    "text": "Tüm entegrasyonlar, tek standart yanıt."
-  }
+  "categories": [
+    { "id": "gds", "label": "GDS", "full": "Global Dağıtım Sistemi", "items": ["Amadeus", "Travelport (Galileo)", "Sabre", "Sirena"] },
+    {
+      "id": "ndc",
+      "label": "NDC",
+      "full": "New Distribution Capability",
+      "items": ["Aegean", "Aeroflot", "AirFrance", "AJet", "Condor", "Emirates", "FreeBird", "KLM", "Olympic Air", "Pegasus", "Singapore", "SunExpress", "THY", "Vueling"]
+    },
+    {
+      "id": "xml",
+      "label": "XML",
+      "full": "Direkt Bağlantı",
+      "items": ["Air Samarkand", "AirArabia", "AJet", "BlueAir", "Corendon", "Fly Erbil", "Flyarystan", "FlyBagdat", "FlyDubai", "FlyKhy", "Flynas", "FlyOne", "FreeBird", "Hisky", "Indigo", "Jazeera", "SalamAir", "Southwind", "THY", "Transavia"]
+    },
+    {
+      "id": "ota",
+      "label": "OTA",
+      "full": "Online Travel Agency",
+      "items": ["AerTicket", "AerTuerk", "AirAys", "AirlineTools", "APG", "AsiaLuxe", "AviaCenter", "BiletBank", "BiletDukkanı", "Buranus", "CharterFly", "EnUygun", "GreenCode", "Mystifly", "Satrap", "TravelsUp", "Travelist", "JustGoTrip"]
+    },
+    {
+      "id": "charter",
+      "label": "Charter",
+      "full": "Charter & Blok Koltuk",
+      "items": ["AirviaGo", "AirlineTools", "AirAys", "AsiaLuxe", "AviaCenter", "Buranus", "CharterScanners", "GreenCode", "JoinUp", "Travelist", "CharterFly", "Travel Time"]
+    }
+  ]
 }
