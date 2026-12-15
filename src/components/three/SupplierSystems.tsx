@@ -39,6 +39,8 @@ const DUST = 360;
 const IMPLODE = 0.5; // s, old formation falls into the core
 const BURST = 1.1; // s, new formation bursts out
 const WHITE = new Color("#ffffff");
+/** Seconds of orbit motion one category of scrolling adds: scrolling winds the system on. */
+const SCRUB = 9;
 
 const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -190,10 +192,12 @@ function Systems({
   categories,
   active,
   labels,
+  scroll,
 }: {
   categories: SystemCategory[];
   active: number;
   labels: RefObject<(HTMLDivElement | null)[]>;
+  scroll?: RefObject<number>;
 }) {
   const { size, camera, invalidate, clock } = useThree();
   const reduced = useMemo(() => prefersReducedMotion(), []);
@@ -299,6 +303,7 @@ function Systems({
       lw: new Float32Array(POOL),
       lh: new Float32Array(POOL),
       lastCat: -1,
+      wind: 0, // scroll position, eased
     }),
     [],
   );
@@ -318,10 +323,15 @@ function Systems({
     return out.applyQuaternion(scratch.qt).applyQuaternion(f.leanQ);
   };
 
-  useFrame((frame) => {
+  useFrame((frame, delta) => {
     const { v, w, c, c2, dummy, oldPos, newPos, pos } = scratch;
     const s = state.current;
     const t = reduced ? 8 : frame.clock.elapsedTime;
+    // scrolling winds the orbits on; the eased value glides to a stop with the page
+    const target = reduced ? 0 : (scroll?.current ?? 0);
+    scratch.wind += (target - scratch.wind) * Math.min(1, delta * 5);
+    const tt = t + scratch.wind * SCRUB;
+    const lean = scratch.wind - Math.floor(scratch.wind) - 0.5; // -0.5..0.5 through a category
     const since = reduced ? 10 : t - s.at;
     const fall = s.prev === s.cur ? 1 : clamp01(since / IMPLODE);
     const cur = formations[s.cur];
@@ -334,7 +344,8 @@ function Systems({
     if (g) {
       g.scale.setScalar(fit);
       g.rotation.x = 0.06 + pointer.current.y * 0.12;
-      g.rotation.y = pointer.current.x * 0.22;
+      g.rotation.y = pointer.current.x * 0.22 + lean * 0.35;
+      g.rotation.z = lean * -0.06;
     }
 
     // formations: turn, spin, and fade their guides
@@ -343,21 +354,21 @@ function Systems({
         fi === s.cur ? clamp01((since - (s.prev === s.cur ? 0 : IMPLODE * 0.8)) / 0.8) : fi === s.prev ? 1 - fall : 0;
       f.root.visible = shown > 0.001;
       if (!f.root.visible) return;
-      f.root.rotation.y = (f.turn ?? 0) * t;
+      f.root.rotation.y = (f.turn ?? 0) * tt;
       f.rings.forEach((r) => {
-        r.spinGroup.rotation.y = (r.spin ?? 0) * t;
+        r.spinGroup.rotation.y = (r.spin ?? 0) * tt;
         (r.line.material as LineBasicMaterial).opacity = shown * (r.nodes === false ? 0.35 : 0.55);
       });
     });
 
     // name positions: fall from the old formation into the core, then burst out to the new one
     for (let k = 0; k < POOL; k++) {
-      if (k < nPrev && fall < 1) place(prev, k, t, v);
+      if (k < nPrev && fall < 1) place(prev, k, tt, v);
       else v.set(0, 0, 0);
       oldPos[k * 3] = v.x;
       oldPos[k * 3 + 1] = v.y;
       oldPos[k * 3 + 2] = v.z;
-      if (k < nCur) place(cur, k, t, v);
+      if (k < nCur) place(cur, k, tt, v);
       else v.set(0, 0, 0);
       newPos[k * 3] = v.x;
       newPos[k * 3 + 1] = v.y;
@@ -459,7 +470,7 @@ function Systems({
       j.visible = vis > 0.01;
       if (j.visible && f?.jetRing) {
         const r = f.jetRing;
-        const u = t * 0.05;
+        const u = tt * 0.05;
         r.shape(u, v);
         r.shape(u + 0.002, w);
         w.sub(v);
@@ -593,14 +604,25 @@ function Systems({
  * Supplier names are DOM tags projected onto the scene, so they stay sharp
  * and always on show.
  */
-export function SupplierSystems({ categories, active, className }: { categories: SystemCategory[]; active: number; className?: string }) {
+export function SupplierSystems({
+  categories,
+  active,
+  scroll,
+  className,
+}: {
+  categories: SystemCategory[];
+  active: number;
+  /** Scroll position through the categories (0..n), read every frame. */
+  scroll?: RefObject<number>;
+  className?: string;
+}) {
   const labels = useRef<(HTMLDivElement | null)[]>([]);
   let i = 0;
   return (
     <div className={`${className ?? ""} overflow-hidden`}>
       <SceneCanvas className="absolute inset-0" camera={{ position: [0, 0, 14], fov: 32 }}>
         <Lights />
-        <Systems categories={categories} active={active} labels={labels} />
+        <Systems categories={categories} active={active} labels={labels} scroll={scroll} />
       </SceneCanvas>
       {categories.map((c) =>
         c.items.map((name) => {
