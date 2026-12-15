@@ -6,6 +6,8 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /**
  * Shared <Canvas> wrapper:
+ *  - creates the WebGL context only once it nears the viewport, so scenes
+ *    further down the page don't compete with the hero on first load
  *  - only renders frames while on screen (IntersectionObserver)
  *  - clamps DPR for performance
  *  - renders a single static frame for prefers-reduced-motion
@@ -24,6 +26,7 @@ export default function SceneCanvas({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
 
@@ -32,7 +35,20 @@ export default function SceneCanvas({
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "120px" });
     io.observe(el);
-    return () => io.disconnect();
+    // mount about a screen ahead, once; it then stays for the life of the page
+    const ahead = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        ahead.disconnect();
+        setNear(true);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    ahead.observe(el);
+    return () => {
+      io.disconnect();
+      ahead.disconnect();
+    };
   }, []);
 
   return (
@@ -41,16 +57,18 @@ export default function SceneCanvas({
       className={`${className ?? ""} transition-opacity duration-[1600ms] ease-out ${ready ? "opacity-100" : "opacity-0"}`}
       aria-hidden="true"
     >
-      <Canvas
-        frameloop={reduced ? "demand" : visible ? "always" : "never"}
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        camera={camera ?? { position: [0, 0, 5], fov: 40 }}
-        eventSource={eventSource}
-        onCreated={() => requestAnimationFrame(() => setReady(true))}
-      >
-        {children}
-      </Canvas>
+      {near && (
+        <Canvas
+          frameloop={reduced ? "demand" : visible ? "always" : "never"}
+          dpr={[1, 1.75]}
+          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+          camera={camera ?? { position: [0, 0, 5], fov: 40 }}
+          eventSource={eventSource}
+          onCreated={() => requestAnimationFrame(() => setReady(true))}
+        >
+          {children}
+        </Canvas>
+      )}
     </div>
   );
 }

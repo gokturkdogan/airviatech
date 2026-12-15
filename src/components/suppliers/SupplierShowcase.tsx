@@ -1,19 +1,28 @@
 "use client";
 
 import { animate, stagger } from "animejs";
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { prefersReducedMotion, useOnceInView } from "@/components/motion/useInView";
 import { SupplierSystems } from "@/components/three/scenes";
 
-type Category = { id: string; label: string; full: string; items: string[]; color: string };
+type Category = { id: string; label: string; full: string; items: string[]; logos: (string | null)[]; color: string };
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
+/** Monogram for a supplier without a logo: "EnUygun" → EU, "KLM" → KLM, "Satrap" → SA. */
+function initials(name: string) {
+  if (/^[A-Z]{2,4}$/.test(name)) return name;
+  const caps = name.match(/[A-ZÇĞİÖŞÜ0-9]/g) ?? [];
+  return (caps.length >= 2 ? caps.slice(0, 2).join("") : name.slice(0, 2)).toUpperCase();
+}
+
 /**
- * Every supplier category in its own section, in the page's normal flow,
- * the orbit stage alternating left and right. Each stage mounts as its section
- * nears the viewport, stays folded into the core until it is in view, then
- * bursts out; scrolling past winds its orbits on.
+ * Every supplier category in its own section, in the page's normal flow on a
+ * white field, the orbit stage alternating left and right. Each stage stays
+ * folded into the core until its section is in view, then bursts out;
+ * scrolling past winds its orbits on, and pointing at a badge brings that
+ * supplier forward in the stage.
  */
 export function SupplierShowcase({ categories }: { categories: Category[] }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -63,7 +72,7 @@ export function SupplierShowcase({ categories }: { categories: Category[] }) {
   }, [categories]);
 
   return (
-    <div ref={wrap} className="flex flex-col gap-14 sm:gap-16 lg:gap-20">
+    <div ref={wrap} className="tone-light divide-y divide-ink-700" style={{ background: "#ffffff" }}>
       {categories.map((c, i) => (
         <CategorySection
           key={c.id}
@@ -91,29 +100,12 @@ function CategorySection({
   const progress = useRef(0); // 0..1 while the section crosses the viewport, read by the stage every frame
   const stage = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [focus, setFocus] = useState(-1);
   const one = useMemo(() => [c], [c]);
   useEffect(() => register(progress), [register]);
 
-  // the WebGL stage only mounts once its section is getting close
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          setMounted(true);
-        }
-      },
-      { rootMargin: "500px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // entrance: the stage slides in from its own side, the copy and names follow
+  // entrance: the stage slides in from its own side, the copy and badges follow
   useOnceInView(
     root,
     () => {
@@ -149,43 +141,64 @@ function CategorySection({
       ref={root}
       data-sup
       aria-labelledby={`sup-${c.id}`}
-      style={{ "--c": c.color } as CSSProperties}
-      className="grid items-center gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-12"
+      // --ct: the category colour deepened for text on white
+      style={{ "--c": c.color, "--ct": `color-mix(in srgb, ${c.color} 60%, #1b2044)` } as CSSProperties}
+      className="py-14 sm:py-16 lg:py-20"
     >
-      {/* stage */}
-      <div
-        ref={stage}
-        className={`relative aspect-[5/4] overflow-hidden rounded-3xl shadow-[0_30px_70px_-45px_rgb(4_6_20/0.9)] ring-1 ring-white/10 sm:aspect-[16/11] ${flip ? "lg:order-last" : ""}`}
-        style={{ background: `radial-gradient(ellipse at 50% 48%, color-mix(in srgb, ${c.color} 22%, #222a5c) 0%, #1b2044 52%, #12152c 100%)` }}
-      >
-        {mounted && <SupplierSystems className="absolute inset-0" categories={one} active={0} scroll={progress} revealed={revealed} />}
-      </div>
+      <div className="container-x grid items-center gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+        {/* stage */}
+        <div
+          ref={stage}
+          className={`tone-dark relative aspect-[5/4] overflow-hidden rounded-3xl shadow-[0_30px_70px_-40px_rgb(18_21_44/0.75)] sm:aspect-[16/11] ${flip ? "lg:order-last" : ""}`}
+          style={{ background: `radial-gradient(ellipse at 50% 48%, color-mix(in srgb, ${c.color} 22%, #222a5c) 0%, #1b2044 52%, #12152c 100%)` }}
+        >
+          <SupplierSystems className="absolute inset-0" categories={one} active={0} scroll={progress} revealed={revealed} focus={focus} />
+        </div>
 
-      {/* copy */}
-      <div ref={copy} data-copy>
-        <p data-rise className="flex items-center gap-2.5">
-          <span className="size-2 rounded-full" style={{ background: c.color, boxShadow: `0 0 12px 2px ${c.color}` }} />
-          <span className="text-sm font-medium tracking-[0.02em]" style={{ color: c.color }}>
-            {c.full}
+        {/* copy */}
+        <div ref={copy} data-copy>
+          <p data-rise className="flex items-center gap-2.5">
+            <span className="size-2 rounded-full" style={{ background: c.color, boxShadow: `0 0 10px 1px ${c.color}` }} />
+            <span className="text-sm font-medium tracking-[0.02em] text-[var(--ct)]">{c.full}</span>
+          </p>
+          <h3 id={`sup-${c.id}`} data-rise className="mt-2 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            {c.label}
+          </h3>
+          <span data-rise aria-hidden="true" className="mt-4 block h-px max-w-sm bg-ink-700">
+            <span data-bar className="block h-full origin-left" style={{ background: c.color, transform: "scaleX(0)" }} />
           </span>
-        </p>
-        <h3 id={`sup-${c.id}`} data-rise className="mt-2 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
-          {c.label}
-        </h3>
-        <span data-rise aria-hidden="true" className="mt-4 block h-px max-w-sm bg-white/10">
-          <span data-bar className="block h-full origin-left" style={{ background: c.color, transform: "scaleX(0)" }} />
-        </span>
-        <ul className="mt-5 flex flex-wrap gap-1.5">
-          {c.items.map((name) => (
-            <li
-              key={name}
-              data-chip
-              className="rounded-full border border-[color-mix(in_srgb,var(--c)_40%,transparent)] bg-[color-mix(in_srgb,var(--c)_8%,transparent)] px-2.5 py-0.5 text-[0.8rem] text-white transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--c)_20%,transparent)] sm:text-[0.85rem]"
-            >
-              {name}
-            </li>
-          ))}
-        </ul>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {c.items.map((name, k) => {
+              const logo = c.logos[k];
+              return (
+                <li key={name} data-chip>
+                  <button
+                    type="button"
+                    aria-pressed={focus === k}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setFocus(k)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && setFocus((f) => (f === k ? -1 : f))}
+                    onFocus={() => setFocus(k)}
+                    onBlur={() => setFocus((f) => (f === k ? -1 : f))}
+                    onClick={() => setFocus(k)}
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border bg-ink-850 py-1 pl-1 pr-3 text-[0.85rem] font-medium text-white shadow-[0_8px_20px_-16px_rgb(27_32_68/0.45)] transition-[border-color,box-shadow,translate] duration-300 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--c)_75%,transparent)] hover:shadow-[0_12px_24px_-14px_color-mix(in_srgb,var(--c)_80%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ct)] sm:text-sm ${focus === k ? "border-[color-mix(in_srgb,var(--c)_75%,transparent)]" : "border-ink-700"}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--c)_16%,#fff)]"
+                    >
+                      {logo ? (
+                        <Image src={logo} alt="" width={520} height={320} sizes="64px" className="logo-mono h-[38px] w-auto max-w-none" />
+                      ) : (
+                        <span className="text-[11px] font-bold tracking-tight text-[var(--ct)]">{initials(name)}</span>
+                      )}
+                    </span>
+                    {name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   );

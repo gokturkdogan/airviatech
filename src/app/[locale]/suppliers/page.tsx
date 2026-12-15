@@ -7,7 +7,7 @@ import { EcosystemMap } from "@/components/suppliers/EcosystemMap";
 import { SupplierShowcase } from "@/components/suppliers/SupplierShowcase";
 import { SuppliersHero } from "@/components/suppliers/SuppliersHero";
 import { Rich } from "@/components/ui/Rich";
-import { getContent } from "@/lib/content";
+import { getContent, getSite } from "@/lib/content";
 import { hasLocale } from "@/lib/i18n";
 import { crumbs, resolveLocale } from "@/lib/page";
 import { pageMetadata } from "@/lib/seo";
@@ -20,6 +20,25 @@ const COLORS: Record<string, string> = {
   charter: "#7fd1b9",
 };
 
+/** Supplier spellings that differ from the shared logo list. */
+const ALIASES: Record<string, string> = {
+  thy: "turkishairlines",
+  singapore: "singaporeairlines",
+  flybagdat: "flybaghdad",
+  travelportgalileo: "travelport",
+};
+const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Each supplier's logo from the shared airline and GDS lists, or null when there is none. */
+function logoFinder() {
+  const site = getSite();
+  const map = new Map([...site.airlines, ...site.gds].map((l) => [key(l.name), l.logo]));
+  return (name: string) => {
+    const k = key(name);
+    return map.get(ALIASES[k] ?? k) ?? null;
+  };
+}
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/suppliers">) {
   const { locale } = await params;
   if (!hasLocale(locale)) return {};
@@ -29,7 +48,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/supplier
 export default async function SuppliersPage({ params }: PageProps<"/[locale]/suppliers">) {
   const locale = await resolveLocale(params);
   const t = getContent(locale, "suppliers");
-  const categories = t.categories.map((c) => ({ ...c, color: COLORS[c.id] }));
+  const logoOf = logoFinder();
+  const categories = t.categories.map((c) => ({ ...c, color: COLORS[c.id], logos: c.items.map(logoOf) }));
 
   return (
     <>
@@ -56,7 +76,7 @@ export default async function SuppliersPage({ params }: PageProps<"/[locale]/sup
         </div>
       </section>
 
-      {/* Ecosystem: the map, then every supplier by category */}
+      {/* Ecosystem map */}
       <section className="relative overflow-x-clip section-y">
         <div className="pointer-events-none absolute left-1/2 top-24 -z-10 h-[620px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(103_186_213/0.12),transparent_65%)]" />
         <div className="container-x">
@@ -65,11 +85,11 @@ export default async function SuppliersPage({ params }: PageProps<"/[locale]/sup
           <div className="mt-8 lg:mt-10">
             <EcosystemMap src={t.network.map} alt={`${t.network.eyebrow} ${t.network.title}`} width={1897} height={1250} />
           </div>
-          <div className="mt-14 lg:mt-20">
-            <SupplierShowcase categories={categories} />
-          </div>
         </div>
       </section>
+
+      {/* Every supplier by category, in alternating light and dark bands */}
+      <SupplierShowcase categories={categories} />
     </>
   );
 }

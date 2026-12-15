@@ -194,12 +194,14 @@ function Systems({
   labels,
   scroll,
   revealed,
+  focus,
 }: {
   categories: SystemCategory[];
   active: number;
   labels: RefObject<(HTMLDivElement | null)[]>;
   scroll?: RefObject<number>;
   revealed: boolean;
+  focus: number;
 }) {
   const { size, camera, invalidate, clock } = useThree();
   const reduced = useMemo(() => prefersReducedMotion(), []);
@@ -238,6 +240,13 @@ function Systems({
   const jet = useRef<Group>(null);
   const jetBank = useRef<Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
+
+  // the supplier picked outside the canvas (e.g. a hovered badge) is brought forward
+  const focused = useRef(focus);
+  useEffect(() => {
+    focused.current = focus;
+    invalidate();
+  }, [focus, invalidate]);
 
   // switching formations: the old one falls in, the new one bursts out
   // until revealed everything waits inside the core; revealing bursts the formation out
@@ -311,6 +320,9 @@ function Systems({
       lw: new Float32Array(POOL),
       lh: new Float32Array(POOL),
       lz: new Int16Array(POOL).fill(-1), // last z-index written, so it is only set on change
+      hl: new Float32Array(POOL), // highlight of each name, eased 0..1
+      ls: new Uint8Array(POOL), // whether a tag is drawn highlighted, so its style is only set on change
+      any: 0, // eased: is anything highlighted
       lastCat: -1,
       wind: 0, // scroll position, eased
     }),
@@ -342,6 +354,10 @@ function Systems({
     const tt = t + scratch.wind * SCRUB;
     const lean = scratch.wind - Math.floor(scratch.wind) - 0.5; // -0.5..0.5 through a category
     const since = reduced ? 10 : t - s.at;
+    const { hl } = scratch;
+    const ease = reduced ? 1 : Math.min(1, delta * 9);
+    for (let k = 0; k < POOL; k++) hl[k] += ((k === focused.current ? 1 : 0) - hl[k]) * ease;
+    scratch.any += ((focused.current >= 0 ? 1 : 0) - scratch.any) * ease;
     const fall = s.prev === s.cur ? 1 : clamp01(since / IMPLODE);
     const cur = formations[s.cur];
     const prev = formations[s.prev];
@@ -415,13 +431,17 @@ function Systems({
       pos[k * 3 + 2] = v.z;
       const size = (fall < 1 ? prev.size : cur.size) * scale;
       const front = clamp01((v.z / 3.5 + 1) / 2);
+      // the highlighted name swells and brightens; the rest step back
+      const h = hl[k];
+      const dim = 1 - scratch.any * 0.6 * (1 - h);
+      bright *= dim * (1 + h * 1.2);
 
       if (nodeMesh) {
         dummy.position.copy(v);
-        dummy.scale.setScalar(size * (0.85 + front * 0.3));
+        dummy.scale.setScalar(size * (0.85 + front * 0.3) * (1 + h * 1.3));
         dummy.updateMatrix();
         nodeMesh.setMatrixAt(k, dummy.matrix);
-        nodeMesh.setColorAt(k, c2.copy(c).lerp(WHITE, 0.35));
+        nodeMesh.setColorAt(k, c2.copy(c).lerp(WHITE, 0.35 + h * 0.4).multiplyScalar(0.4 + dim * 0.6));
       }
       ga.setXYZ(k, v.x, v.y, v.z);
       gc.setXYZ(k, c.r * bright, c.g * bright, c.b * bright);
@@ -429,7 +449,7 @@ function Systems({
       // spoke from the core to the name
       sa.setXYZ(k * 2, 0, 0, 0);
       sa.setXYZ(k * 2 + 1, v.x, v.y, v.z);
-      const sb = bright * (0.18 + front * 0.3);
+      const sb = bright * (0.18 + front * 0.3 + h * 0.5);
       sc.setXYZ(k * 2, c.r * sb * 0.2, c.g * sb * 0.2, c.b * sb * 0.2);
       sc.setXYZ(k * 2 + 1, c.r * sb, c.g * sb, c.b * sb);
 
@@ -498,7 +518,7 @@ function Systems({
     if (g) g.updateWorldMatrix(true, false);
     const tags = labels.current;
     if (tags && g) {
-      const { lx, ly, lo, la, lf, lw, lh, lz } = scratch;
+      const { lx, ly, lo, la, lf, lw, lh, lz, ls } = scratch;
       const ci = fall < 1 ? s.prev : s.cur;
       const base = offsets[ci];
       const m = categories[ci].items.length;
@@ -510,6 +530,7 @@ function Systems({
         lo.fill(0);
         lw.fill(0);
         lz.fill(-1);
+        ls.fill(0);
         scratch.lastCat = ci;
       }
       for (let k = 0; k < m; k++) {
@@ -537,8 +558,10 @@ function Systems({
             const need = (lh[a] + lh[b]) / 2 + 3 - Math.abs(dy);
             if (need <= 0) continue;
             const dir = dy === 0 ? (lf[a] > lf[b] ? 1 : -1) : Math.sign(dy);
-            lo[a] += (need / 2) * dir;
-            lo[b] -= (need / 2) * dir;
+            // a highlighted tag holds its place; the other one makes way
+            const wa = hl[a] > 0.5 ? 0 : hl[b] > 0.5 ? 1 : 0.5;
+            lo[a] += need * wa * dir;
+            lo[b] -= need * (1 - wa) * dir;
           }
       for (let k = 0; k < m; k++) {
         const el = tags[base + k];
@@ -547,9 +570,18 @@ function Systems({
         const half = lh[k] / 2 + 4;
         lo[k] = Math.min(size.height - half - 8, Math.max(half, ly[k] + lo[k])) - ly[k];
         lx[k] = Math.min(size.width - lw[k] / 2 - 4, Math.max(lw[k] / 2 + 4, lx[k]));
-        el.style.transform = `translate3d(${lx[k].toFixed(1)}px, ${(ly[k] + lo[k]).toFixed(1)}px, 0) translate(-50%, -50%) scale(${(0.88 + lf[k] * 0.14).toFixed(3)})`;
-        el.style.opacity = (la[k] * (0.68 + lf[k] * 0.32)).toFixed(3);
-        const z = 10 + Math.round(lf[k] * 60);
+        const h = hl[k];
+        const dim = 1 - scratch.any * 0.65 * (1 - h);
+        el.style.transform = `translate3d(${lx[k].toFixed(1)}px, ${(ly[k] + lo[k]).toFixed(1)}px, 0) translate(-50%, -50%) scale(${(0.88 + lf[k] * 0.14 + h * 0.32).toFixed(3)})`;
+        el.style.opacity = (la[k] * Math.min(1, (0.68 + lf[k] * 0.32) * dim + h)).toFixed(3);
+        const on = h > 0.5 ? 1 : 0;
+        if (on !== ls[k]) {
+          ls[k] = on;
+          el.style.background = on ? categories[ci].color : "";
+          el.style.borderColor = on ? "rgb(255 255 255 / 0.7)" : "";
+          el.style.color = on ? "#12152c" : "";
+        }
+        const z = on ? 200 : 10 + Math.round(lf[k] * 60);
         if (z !== lz[k]) {
           lz[k] = z;
           el.style.zIndex = String(z);
@@ -626,6 +658,7 @@ export function SupplierSystems({
   active,
   scroll,
   revealed = true,
+  focus = -1,
   className,
 }: {
   categories: SystemCategory[];
@@ -634,6 +667,8 @@ export function SupplierSystems({
   scroll?: RefObject<number>;
   /** False keeps the formation folded into the core; turning true bursts it out. */
   revealed?: boolean;
+  /** Index of a name in the active category to bring forward, or -1. */
+  focus?: number;
   className?: string;
 }) {
   const labels = useRef<(HTMLDivElement | null)[]>([]);
@@ -642,7 +677,7 @@ export function SupplierSystems({
     <div className={`${className ?? ""} overflow-hidden`}>
       <SceneCanvas className="absolute inset-0" camera={{ position: [0, 0, 14], fov: 32 }}>
         <Lights />
-        <Systems categories={categories} active={active} labels={labels} scroll={scroll} revealed={revealed} />
+        <Systems categories={categories} active={active} labels={labels} scroll={scroll} revealed={revealed} focus={focus} />
       </SceneCanvas>
       {categories.map((c) =>
         c.items.map((name) => {
