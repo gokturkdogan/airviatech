@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
-import { PRESENTATION_MODE, PRESENTATION_OPEN_PATHS } from "@/lib/presentation";
 import { publicPath, resolveInternal, resolvePublic, trimSlash } from "@/lib/routes";
 
 /** The visitor's saved choice, then Accept-Language, then English. */
@@ -19,10 +18,7 @@ function detectLocale(request: NextRequest): Locale {
   return defaultLocale;
 }
 
-/** Presentation mode keeps only the home page and the listed inner pages (internal paths). */
-const isOpen = (path: string) => path === "/" || PRESENTATION_OPEN_PATHS.includes(path);
-
-/** 301 for addresses that moved for good, 307 for per-visitor or temporary hops. */
+/** 301 for addresses that moved for good, 307 for the per-visitor language hop. */
 const redirect = (request: NextRequest, pathname: string, permanent = true) => {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
@@ -43,7 +39,6 @@ export function proxy(request: NextRequest) {
 
   const page = resolvePublic(path);
   if (page) {
-    if (PRESENTATION_MODE && !isOpen(page.path)) return redirect(request, publicPath(page.locale, "/"), false);
     const url = request.nextUrl.clone();
     url.pathname = `/${page.locale}${page.path === "/" ? "" : page.path}`;
     return NextResponse.rewrite(url);

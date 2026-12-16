@@ -25,61 +25,140 @@
       "category": "Content distribution",
       "figure": "Settle",
       "image": "/images/photos/global-network.jpg",
-      "headline": "The future of airline ticketing & content distribution",
-      "subheadline": "Unmatched airline connectivity & smart fare management",
+      "headline": "The Future of Airline Ticketing & Content Distribution",
+      "subheadline": "Unmatched Airline Connectivity & Smart Fare Management",
       "intro": [
-        "AirviaTech Aggregator is a next-generation airline ticketing and content distribution platform that empowers travel agencies, tour operators and online travel businesses with seamless access to a vast network of global airlines.",
-        "With real-time integration to {{airlines}} airlines, including both full-service and low-cost carriers, our platform ensures you get the most competitive fares, dynamic pricing and extensive travel options at your fingertips."
+        "AirviaTech Aggregator is a **next-generation airline ticketing and content distribution platform** that empowers travel agencies, tour operators, and online travel businesses with **seamless access to a vast network of global airlines**. With **real-time integration to over 900 airlines**, including both full-service and low-cost carriers, our platform ensures that you get the **most competitive fares, dynamic pricing, and extensive travel options** at your fingertips."
       ],
       "sections": [
         {
-          "title": "Key features & benefits",
-          "layout": "grid",
+          "title": "Key Features & Benefits:",
+          "layout": "groups",
           "items": [
-            { "title": "Multi-GDS & NDC support", "text": "Direct connectivity with multiple GDSs and NDC airline systems for exclusive airline fares. Manage multiple IATA and agency accounts in one centralized system, fully compliant with IATA NDC standards for the richest content and ancillaries." },
-            { "title": "Dynamic pricing & smart fare optimization", "text": "AI-powered dynamic pricing models, integration with negotiated, published and corporate fares, and real-time fare comparison across providers so you always get the best deal." },
-            { "title": "Advanced search & booking", "text": "Multi-city, one-way and round-trip itineraries, real-time availability with instant confirmation, and comprehensive seat selection and cabin class options." },
-            { "title": "Custom API & white-label", "text": "Powerful API integrations for existing systems, fully branded B2B and B2C white-label platforms, and custom markups, commissions and discounts per market segment." },
-            { "title": "Robust reporting & analytics", "text": "Real-time dashboards for sales, booking trends and revenue, customizable reports, and AI-driven market insights and fare predictions." }
+            {
+              "icon": "globe",
+              "title": "Multi-GDS & NDC Support",
+              "points": [
+                "Direct connectivity with **multiple GDSs and NDC airline systems**, ensuring access to exclusive airline fares.",
+                "Ability to manage **multiple IATA and agency accounts** under one centralized system.",
+                "Fully compliant with **IATA NDC standards**, giving you direct access to airlines’ richest content and ancillaries."
+              ]
+            },
+            {
+              "icon": "sliders",
+              "title": "Dynamic Pricing & Smart Fare Optimization",
+              "points": [
+                "AI-powered **dynamic pricing models** that ensure the best fares for your customers.",
+                "Integration with **negotiated, published, and corporate fares**, maximizing profitability.",
+                "Real-time fare comparison across different providers, ensuring you always get the best deal."
+              ]
+            },
+            {
+              "icon": "plane",
+              "title": "Advanced Search & Booking Capabilities",
+              "points": [
+                "**Multi-city, one-way, and round-trip booking** capabilities for flexible itinerary management.",
+                "**Real-time availability & instant confirmation**, reducing booking time and enhancing customer experience.",
+                "**Comprehensive seat selection** and cabin class options, catering to all passenger needs."
+              ]
+            },
+            {
+              "icon": "code",
+              "title": "Custom API & White-Label Solutions",
+              "points": [
+                "Powerful **API integrations** that allow seamless connectivity with existing systems.",
+                "White-label solutions for **fully branded B2B and B2C travel platforms**, giving agencies full control over their distribution channels.",
+                "Ability to **customize markups, commissions, and discounts** per market segment."
+              ]
+            },
+            {
+              "icon": "chart",
+              "title": "Robust Reporting & Analytics",
+              "points": [
+                "**Real-time reporting dashboards** that provide insights into sales, booking trends, and revenue performance.",
+                "**Customizable reports** to help agencies track transaction history, customer preferences, and supplier performance.",
+                "AI-driven **market insights and fare predictions**, helping businesses make data-driven decisions."
+              ]
+            }
           ]
         },
         {
-          "title": "Seamless airline content & ancillary services",
-          "intro": "AirviaTech Aggregator doesn't stop at ticketing. It lets travel businesses offer additional services that enhance the journey:",
+          "eyebrow": "Airline Content & Ancillary Services",
+          "title": "Seamless Airline Content & Ancillary Services",
+          "intro": "AirviaTech Aggregator doesn’t just stop at ticketing, it allows travel businesses to **offer additional services** that enhance the travel experience, including:",
           "layout": "list",
           "items": [
-            { "text": "Baggage allowance purchases & paid seat selection" },
-            { "text": "Priority boarding & lounge access" },
-            { "text": "Onboard meals & in-flight entertainment" },
-            { "text": "Flexible cancellation & refund policies" },
-            { "text": "Special fares for corporate, student and military travelers" }
+            {
+              "text": "Baggage allowance purchases & paid seat selection"
+            },
+            {
+              "text": "Priority boarding & lounge access"
+            },
+            {
+              "text": "Onboard meals & in-flight entertainment"
+            },
+            {
+              "text": "Flexible cancellation & refund policies"
+            },
+            {
+              "text": "Special fares for corporate, student, and military travelers"
+            }
           ]
         },
         {
-          "title": "Who can benefit?",
+          "eyebrow": "Who Can Benefit",
+          "title": "Who Can Benefit from AirviaTech Aggregator?",
           "layout": "grid",
           "items": [
-            { "title": "Travel agencies & OTAs", "text": "Simplify airline bookings, maximize revenues and scale globally." },
-            { "title": "Tour operators", "text": "Seamlessly bundle flights with vacation packages." },
-            { "title": "Corporate travel managers", "text": "Access the best business travel deals with real-time insights." },
-            { "title": "Airlines & consolidators", "text": "Expand distribution and optimize pricing for diverse markets." }
+            {
+              "title": "Travel Agencies & OTAs",
+              "text": "Simplify airline bookings, maximize revenues, and scale globally."
+            },
+            {
+              "title": "Tour Operators",
+              "text": "Seamlessly bundle flights with vacation packages."
+            },
+            {
+              "title": "Corporate Travel Managers",
+              "text": "Access the best business travel deals with real-time insights."
+            },
+            {
+              "title": "Airlines & Consolidators",
+              "text": "Expand distribution and optimize pricing for diverse markets."
+            }
           ]
         },
         {
-          "title": "Why choose AirviaTech Aggregator?",
+          "eyebrow": "Why Choose AirviaTech",
+          "title": "Why Choose AirviaTech Aggregator?",
           "layout": "list",
           "items": [
-            { "text": "Faster response times & real-time availability" },
-            { "text": "Seamless multi-GDS and direct airline integrations" },
-            { "text": "AI-powered pricing intelligence for competitive fares" },
-            { "text": "Easy-to-use platform with intuitive UI/UX" },
-            { "text": "Comprehensive support & dedicated account management" }
+            {
+              "text": "Faster response times & real-time availability"
+            },
+            {
+              "text": "Seamless multi-GDS and direct airline integrations"
+            },
+            {
+              "text": "AI-powered pricing intelligence for competitive fares"
+            },
+            {
+              "text": "Easy-to-use platform with intuitive UI/UX"
+            },
+            {
+              "text": "Comprehensive support & dedicated account management"
+            }
           ]
         }
       ],
       "closing": {
-        "title": "Revolutionize your flight booking operations",
-        "text": "With AirviaTech Aggregator, travel businesses gain unparalleled access to global airline inventory, enhanced pricing strategies and superior booking capabilities, all through a single, powerful platform."
+        "title": "Stay ahead of the competition and revolutionize your flight booking operations with AirviaTech Aggregator!",
+        "text": "With AirviaTech Aggregator, travel businesses gain **unparalleled access to global airline inventory, enhanced pricing strategies, and superior booking capabilities**, all through a single, powerful platform.",
+        "primary": "Join",
+        "secondary": {
+          "label": "Airline Suppliers",
+          "href": "/suppliers"
+        }
       }
     },
     {

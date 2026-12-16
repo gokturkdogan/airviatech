@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Color, type Group, type Mesh, type MeshBasicMaterial, SRGBColorSpace } from "three";
 import { Airliner } from "./Airliner";
 import { AvtJet } from "./AvtJet";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import SceneCanvas from "./SceneCanvas";
 
 /* ── Procedural textures ─────────────────────────────────── */
@@ -249,32 +250,126 @@ export function SkyHero({ className }: { className?: string }) {
   );
 }
 
-/* ── Backdrop for inner pages: drifting clouds, a distant jet ── */
+/* ── Backdrop for inner pages: drifting clouds, the AVT jet hovering top-left ── */
 
-function DistantJet() {
+/**
+ * The jet holds station in the free band above the headline on the left,
+ * placed in pixels so every hero height gets the same composition. It only
+ * bobs, banks and leans toward the pointer; the clouds supply the motion.
+ */
+const ARRIVAL = 6.5; // s from the left-hand spot to the right-hand one
+const easeInOut = (f: number) => (f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
+
+function HoveringJet({ side, arrive = false }: { side: "left" | "right"; arrive?: boolean }) {
   const group = useRef<Group>(null);
+  const { size } = useThree();
+  const pointer = useRef({ x: 0, y: 0 });
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const startedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      pointer.current.x = e.clientX / window.innerWidth - 0.5;
+      pointer.current.y = e.clientY / window.innerHeight - 0.5;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+
+  const viewH = 2 * 14 * Math.tan((32 / 2) * (Math.PI / 180)); // world units visible at z = 0
+  const unit = size.height / viewH; // px per world unit
+  const desktop = size.width >= 1024;
+  const place = (spot: { x: number; y: number; length: number }) => ({
+    x: (spot.x - size.width / 2) / unit,
+    y: (size.height / 2 - spot.y) / unit,
+    s: spot.length / unit / 6, // the jet is ~6 units nose to tail
+  });
+  const left = { x: size.width * 0.31, y: 200, length: Math.min(440, size.width * 0.28) };
+  const right = { x: size.width * 0.84, y: 170, length: Math.min(300, size.width * 0.28) };
+  const flies = arrive && desktop && side === "right" && !reduced;
+  const end = place(
+    !desktop
+      ? { x: size.width * 0.6, y: 118, length: Math.min(190, size.width * 0.48) }
+      : flies
+        ? { x: size.width * 0.8, y: size.height * 0.56, length: Math.min(400, size.width * 0.28) } // level with the copy
+        : side === "left"
+          ? left
+          : right,
+  );
+  // The entrance traces a swoosh: off the left-hand spot (just under the menu) it glides right
+  // above the headline, dips past the end of the copy, then climbs into place.
+  const path = flies
+    ? [
+        place({ ...left, y: 165 }),
+        place({ x: size.width * 0.62, y: 260, length: 0 }),
+        place({ x: size.width * 0.66, y: size.height * 0.95, length: 0 }),
+        end,
+      ]
+    : [end, end, end, end];
+  const start = { ...path[0], s: flies ? Math.min(380, size.width * 0.26) / unit / 6 : end.s };
+
   useFrame((state) => {
     const g = group.current;
     if (!g) return;
-    const t = (state.clock.elapsedTime * 0.035 + 0.15) % 1; // ~28s per crossing
-    g.position.set(-16 + t * 32, 2.2 + t * 1.4, -10);
-    g.rotation.set(0.05, -0.08, 0.06);
+    const t = state.clock.elapsedTime;
+    startedAt.current ??= t;
+    const e = easeInOut(Math.min(1, (t - startedAt.current) / ARRIVAL));
+    const u = 1 - e;
+    // cubic Bézier position and tangent
+    const [a, b, c, d] = path;
+    const baseX = u * u * u * a.x + 3 * u * u * e * b.x + 3 * u * e * e * c.x + e * e * e * d.x;
+    const baseY = u * u * u * a.y + 3 * u * u * e * b.y + 3 * u * e * e * c.y + e * e * e * d.y;
+    const dx = 3 * u * u * (b.x - a.x) + 6 * u * e * (c.x - b.x) + 3 * e * e * (d.x - c.x);
+    const dy = 3 * u * u * (b.y - a.y) + 6 * u * e * (c.y - b.y) + 3 * e * e * (d.y - c.y);
+    // nose follows the path: slightly down in the dive, raised on the climb and held there
+    const slope = Math.atan2(dy, dx);
+    const nose = flies ? slope * (slope < 0 ? 0.4 : 0.55) : 0;
+    const cruise = flies ? Math.sin(Math.PI * e) : 0; // 0 at both ends, 1 mid-flight
+    g.scale.setScalar(start.s + (end.s - start.s) * e);
+    // drift up and away as the hero scrolls out
+    const p = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+    const targetX = baseX + p * 1.5 + pointer.current.x * 0.35;
+    const targetY = baseY + Math.sin(t * 0.7) * 0.1 + p * 1.8 - pointer.current.y * 0.25;
+    g.position.x += (targetX - g.position.x) * 0.06;
+    g.position.y += (targetY - g.position.y) * 0.06;
+    g.rotation.set(
+      0.3 + Math.sin(t * 0.5) * 0.05 + pointer.current.x * 0.1 + cruise * 0.12, // roll: show the top of the wing, bank in flight
+      -0.4 + pointer.current.x * 0.08, // heading slightly toward the viewer
+      0.05 + nose + Math.sin(t * 0.7 + 1) * 0.025 + p * 0.2, // pitch
+    );
   });
+
   return (
-    <group ref={group} scale={0.32}>
-      <Airliner livery />
+    <group ref={group} position={[start.x, start.y, 0]} scale={start.s}>
+      <Suspense
+        fallback={
+          <>
+            <Airliner />
+            <Contrails />
+          </>
+        }
+      >
+        <AvtJet />
+        <Contrails x={-4} y={-0.27} z={0.74} />
+      </Suspense>
     </group>
   );
 }
 
-export function SkyBackdrop({ className }: { className?: string }) {
+/**
+ * `jet` picks the free side of the hero for the hovering jet (news headlines start high on the left),
+ * or `false` for clouds only. `arrive` flies a right-hand jet in from the left on load.
+ */
+export function SkyBackdrop({ className, jet = "left", arrive = false }: { className?: string; jet?: "left" | "right" | false; arrive?: boolean }) {
   return (
     <SceneCanvas className={className} camera={{ position: [0, 0, 14], fov: 32 }}>
       <Lights />
       <Clouds count={20} speed={0.7} band={[-5, 1.5]} />
-      <Suspense fallback={null}>
-        <DistantJet />
-      </Suspense>
+      {jet && (
+        <Suspense fallback={null}>
+          <HoveringJet side={jet} arrive={arrive} />
+        </Suspense>
+      )}
     </SceneCanvas>
   );
 }

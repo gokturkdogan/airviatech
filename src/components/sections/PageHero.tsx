@@ -12,7 +12,7 @@ export type Crumb = { label: string; href?: string };
 /**
  * Inner-page hero. Background is either a real photograph (slow Ken Burns
  * drift under a navy wash) or the sky scene with drifting clouds and a
- * distant airliner crossing.
+ * hovering airliner (optional).
  */
 export function PageHero({
   eyebrow,
@@ -22,6 +22,8 @@ export function PageHero({
   image,
   children,
   aside,
+  jet = true,
+  compact = false,
 }: {
   eyebrow?: string;
   title: string;
@@ -30,9 +32,19 @@ export function PageHero({
   image?: string;
   children?: ReactNode;
   aside?: ReactNode;
+  /** the hovering jet over the sky backdrop; pages with their own hero scene turn it off, "arrive" flies it in */
+  jet?: boolean | "arrive";
+  /** less air above and below the copy */
+  compact?: boolean;
 }) {
   return (
-    <section className="relative isolate overflow-hidden pb-20 pt-[calc(var(--header-h)+5rem)] sm:pb-28 lg:pt-[calc(var(--header-h)+7rem)]">
+    <section
+      className={`relative isolate overflow-hidden ${
+        compact
+          ? "pb-14 pt-[calc(var(--header-h)+3rem)] sm:pb-16 lg:pt-[calc(var(--header-h)+2.5rem)]"
+          : "pb-20 pt-[calc(var(--header-h)+5rem)] sm:pb-28 lg:pt-[calc(var(--header-h)+7rem)]"
+      }`}
+    >
       <div className="absolute inset-0 -z-10">
         {image ? (
           <>
@@ -42,7 +54,8 @@ export function PageHero({
         ) : (
           <>
             <div className="sky-gradient absolute inset-0" />
-            <SkyBackdrop className="absolute inset-0" />
+            {/* with an aside the copy sits low and the jet takes the free band top-left; without one, the free right side */}
+            <SkyBackdrop className="absolute inset-0" jet={jet ? (aside ? "left" : "right") : false} arrive={jet === "arrive"} />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(20_24_52/0.55)_0%,transparent_65%)]" />
           </>
         )}

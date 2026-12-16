@@ -25,61 +25,140 @@
       "category": "İçerik dağıtımı",
       "figure": "Settle",
       "image": "/images/photos/global-network.jpg",
-      "headline": "Havayolu biletleme ve içerik dağıtımında geleceğin teknolojisi",
-      "subheadline": "Tüm havayollarına erişim. Tüm fiyatlara hakimiyet.",
+      "headline": "Havayolu Biletleme ve İçerik Dağıtımında Geleceğin Teknolojisi",
+      "subheadline": "Tüm Havayollarına Erişim. Tüm Fiyatlara Hakimiyet.",
       "intro": [
-        "AirviaTech Aggregator; seyahat acenteleri, tur operatörleri ve online seyahat platformları için geliştirilen yeni nesil bir uçak bileti satış ve içerik dağıtım platformudur.",
-        "Tam hizmet ve düşük maliyetli taşıyıcılar dahil {{airlines}} havayoluna gerçek zamanlı entegrasyon sağlayan sistemimiz, size en rekabetçi ücretleri, dinamik fiyatlandırmayı ve geniş seyahat seçeneklerini sunar."
+        "**AirviaTech Aggregator**, seyahat acenteleri, tur operatörleri ve online seyahat platformları için geliştirilen yeni nesil bir uçak bileti satış ve içerik dağıtım platformudur. 900’ün üzerinde havayoluna, tam hizmet (full-service) ve düşük maliyetli (low-cost) taşıyıcılar dahil, gerçek zamanlı entegrasyon sağlayan sistemimiz, size en rekabetçi ücretleri, dinamik fiyatlandırmayı ve geniş seyahat seçeneklerini parmaklarınızın ucuna getirir."
       ],
       "sections": [
         {
-          "title": "Güçlü yönler ve katma değerler",
-          "layout": "grid",
+          "title": "AirviaTech’in Güçlü Yönleri ve Katma Değerleri",
+          "layout": "groups",
           "items": [
-            { "title": "Çoklu GDS ve NDC desteği", "text": "Birden fazla GDS ve NDC havayolu sistemiyle doğrudan bağlantı sayesinde yetkili acentelere özel ücretlere erişin. Farklı ülkelerdeki IATA ve acente hesaplarını tek merkezden yönetin; IATA NDC standartlarıyla tam uyumlu altyapıyla en zengin içerik ve ek hizmetlere ulaşın." },
-            { "title": "Dinamik fiyatlandırma ve akıllı ücret optimizasyonu", "text": "Yapay zekâ destekli dinamik fiyatlandırma modelleri, anlaşmalı, yayımlanmış ve kurumsal tarifelerle entegrasyon ve sağlayıcılar arası anlık ücret karşılaştırması." },
-            { "title": "Kapsamlı filtreleme ve anında rezervasyon", "text": "Çoklu destinasyon, tek yön ve gidiş-dönüş seçenekleri, gerçek zamanlı müsaitlik ve anında onay, koltuk seçimi ve kabin sınıfı alternatifleri." },
-            { "title": "Markanıza özel API ve white-label", "text": "Mevcut sistemlerle sorunsuz entegrasyon sağlayan güçlü API'ler, B2B ve B2C için tam markalı white-label platformlar ve pazar segmentine göre esnek komisyon ve indirim politikaları." },
-            { "title": "Raporlama ve analiz", "text": "Satış, rezervasyon trendleri ve gelir performansı için gerçek zamanlı paneller, özelleştirilebilir raporlar ve yapay zekâ destekli pazar analizleri ile ücret tahminleri." }
+            {
+              "icon": "globe",
+              "title": "Çoklu GDS & NDC ile Global Havayollarına Bağlantı Özgürlüğü",
+              "points": [
+                "Birden fazla **GDS ve NDC** havayolu sistemiyle doğrudan bağlantı sayesinde, sadece yetkili acentelere sunulan özel **havayolu ücretlerine** erişim sağlarsınız.",
+                "Farklı ülkelerdeki **birden fazla IATA ve acente** hesabını **tek bir merkezi sistem** üzerinden kolayca yönetin.",
+                "IATA’nın **NDC standartlarıyla** tam uyumlu altyapımız sayesinde, havayollarının sunduğu **en zengin içerik ve ek hizmetlere (ancillary)** doğrudan erişim elde edin."
+              ]
+            },
+            {
+              "icon": "sliders",
+              "title": "Dinamik Fiyatlandırma ve Akıllı Ücret Optimizasyonu",
+              "points": [
+                "**Yapay zeka destekli dinamik fiyatlandırma** modelleri sayesinde müşterilerinize her zaman **en uygun ücretleri** sunarsınız.",
+                "**Anlaşmalı, yayımlanmış ve kurumsal** tarifelerle entegrasyon, **kârlılığınızı en üst düzeye** çıkarır.",
+                "**Farklı sağlayıcılar** arasındaki ücretleri anlık olarak **karşılaştırabilir**, her zaman **en iyi teklifi** yakalayabilirsiniz."
+              ]
+            },
+            {
+              "icon": "plane",
+              "title": "Kapsamlı Filtreleme, Esnek Arama ve Anında Rezervasyon",
+              "points": [
+                "**Çoklu destinasyon (multi-city), tek yön ve gidiş-dönüş** rezervasyon seçenekleriyle esnek seyahat planlaması yapabilirsiniz.",
+                "**Gerçek zamanlı müsaitlik kontrolü ve anında onay** özelliği sayesinde, rezervasyon süresi kısalır, müşteri memnuniyeti artar.",
+                "**Koltuk seçimi ve kabin sınıfı** alternatifleriyle yolcuların tüm ihtiyaçlarına eksiksiz yanıt verilir."
+              ]
+            },
+            {
+              "icon": "code",
+              "title": "Markanıza Özel API ve Tamamen Özelleştirilebilir Platformlar",
+              "points": [
+                "Mevcut sistemlerle sorunsuz entegrasyon sağlayan **güçlü API bağlantılarıyla**, teknoloji altyapınızı kolayca genişletin.",
+                "**B2B ve B2C seyahat platformları** için tam markalı, **özelleştirilebilir white-label çözümler** ile satış kanallarınız üzerinde tam kontrol sağlayın.",
+                "Pazar segmentlerine göre **fiyatlandırma, komisyon ve indirim** politikalarınızı esnek biçimde belirleyin."
+              ]
+            },
+            {
+              "icon": "chart",
+              "title": "Performansınızı Anlık Takip Edin, Stratejinizi Güçlendirin",
+              "points": [
+                "Satışlar, rezervasyon trendleri ve gelir performansına dair **gerçek zamanlı veriler sunan dinamik raporlama** panelleriyle işinizi her an kontrol altında tutun.",
+                "**İşlem geçmişi, müşteri tercihleri ve tedarikçi performanslarını** izleyebileceğiniz özelleştirilebilir raporlarla operasyonel verimliliğinizi artırın.",
+                "**Yapay zekâ destekli pazar analizleri** ve ücret tahminleri sayesinde, tamamen veriye dayalı stratejik kararlar alın."
+              ]
+            }
           ]
         },
         {
-          "title": "Sadece bilet değil, deneyim satarsınız",
-          "intro": "AirviaTech Aggregator biletleme ile sınırlı kalmaz; seyahat deneyimini zenginleştiren ek hizmetleri de sunar:",
+          "eyebrow": "Havayolu Ürünleri ve Ek Gelir Fırsatları",
+          "title": "AirviaTech ile sadece bilet değil, deneyim satarsınız",
+          "intro": "**AirviaTech Aggregator** yalnızca biletleme ile sınırlı kalmaz; **seyahat deneyimini zenginleştiren ek hizmetleri de** sunarak seyahat işletmelerine **tam kapsamlı** bir çözüm sunar:",
           "layout": "list",
           "items": [
-            { "text": "Bagaj hakkı satın alma ve ücretli koltuk seçimi" },
-            { "text": "Öncelikli biniş ve lounge erişimi" },
-            { "text": "Uçakta yemek servisi ve eğlence seçenekleri" },
-            { "text": "Esnek iptal ve iade politikaları" },
-            { "text": "Kurumsal, öğrenci ve asker yolculara özel ücretler" }
+            {
+              "text": "Bagaj hakkı satın alma ve ücretli koltuk seçimi"
+            },
+            {
+              "text": "Öncelikli biniş ve lounge erişimi"
+            },
+            {
+              "text": "Uçakta yemek servisi ve eğlence seçenekleri"
+            },
+            {
+              "text": "Esnek iptal ve iade politikaları"
+            },
+            {
+              "text": "Kurumsal, öğrenci ve asker yolculara özel ücretler"
+            }
           ]
         },
         {
-          "title": "Kimlere değer katar?",
+          "eyebrow": "Kimler İçin Değer Yaratıyoruz?",
+          "title": "AirviaTech Aggregator Kimlere Değer Katar?",
           "layout": "grid",
           "items": [
-            { "title": "Seyahat acenteleri ve OTA'lar", "text": "Rezervasyonları kolaylaştırın, gelirinizi maksimize edin ve küresel ölçekte büyüyün." },
-            { "title": "Tur operatörleri", "text": "Uçuşları tatil paketleriyle sorunsuzca birleştirin." },
-            { "title": "Kurumsal seyahat yöneticileri", "text": "Gerçek zamanlı verilerle en avantajlı iş seyahati fırsatlarına erişin." },
-            { "title": "Havayolları ve konsolidatörler", "text": "Farklı pazarlarda dağıtım ağınızı genişletin ve fiyatlandırmanızı optimize edin." }
+            {
+              "title": "Seyahat Acenteleri ve OTA’lar",
+              "text": "Uçak bileti rezervasyonlarını kolaylaştırın, gelirinizi maksimize edin ve küresel ölçekte büyüyün."
+            },
+            {
+              "title": "Tur Operatörleri",
+              "text": "Uçuşları tatil paketleriyle sorunsuz bir şekilde birleştirerek rekabet avantajı sağlayın."
+            },
+            {
+              "title": "Kurumsal Seyahat Yöneticileri",
+              "text": "Gerçek zamanlı verilere dayalı en avantajlı iş seyahati fırsatlarına kolayca erişin."
+            },
+            {
+              "title": "Havayolları ve Konsolidatörler",
+              "text": "Farklı pazarlarda dağıtım ağınızı genişletin ve fiyatlandırma stratejilerinizi optimize edin."
+            }
           ]
         },
         {
-          "title": "Neden AirviaTech Aggregator?",
+          "eyebrow": "AirviaTech’i Seçmeniz İçin Güçlü Nedenler",
+          "title": "Seyahat Teknolojisinde Neden Doğru Adres AirviaTech?",
           "layout": "list",
           "items": [
-            { "text": "Hızlı yanıt süreleri ve gerçek zamanlı müsaitlik kontrolü" },
-            { "text": "Çoklu GDS ve doğrudan havayolu entegrasyonları" },
-            { "text": "Yapay zekâ destekli ücret analizi ve dinamik fiyatlandırma" },
-            { "text": "Kullanıcı dostu arayüz ve sezgisel deneyim (UI/UX)" },
-            { "text": "Kapsamlı teknik destek ve size özel hesap yöneticisi" }
+            {
+              "text": "Hızlı yanıt süreleri ve gerçek zamanlı müsaitlik kontrolü sayesinde işlemleriniz her zamankinden daha hızlı."
+            },
+            {
+              "text": "Çoklu GDS ve doğrudan havayolu entegrasyonları ile kesintisiz bağlantı altyapısı."
+            },
+            {
+              "text": "Rekabetçi fiyatlar için yapay zekâ destekli ücret analizi ve dinamik fiyatlandırma algoritmaları."
+            },
+            {
+              "text": "Kullanıcı dostu arayüzüyle kolay kullanım ve sezgisel deneyim (UI/UX)."
+            },
+            {
+              "text": "Kapsamlı teknik destek ve size özel hesap yöneticisi ile her adımda yanınızdayız."
+            }
           ]
         }
       ],
       "closing": {
-        "title": "Tek platformla daha fazla satış, daha hızlı büyüme",
-        "text": "AirviaTech Aggregator; global içerik erişimi, akıllı fiyatlama ve yüksek performanslı rezervasyon altyapısını bir araya getirerek seyahat işletmelerine benzersiz bir rekabet avantajı sunar."
+        "title": "Tek bir platformla daha fazla satış, daha iyi kontrol ve daha hızlı büyüme: AirviaTech ile tanışın.",
+        "text": "**AirviaTech Aggregator,** global içerik erişimi, akıllı fiyatlama ve yüksek performanslı rezervasyon altyapısını bir araya getirerek seyahat işletmelerine benzersiz bir rekabet avantajı sunar.",
+        "primary": "Bize Ulaşın",
+        "secondary": {
+          "label": "Havayolu Tedarikçileri",
+          "href": "/suppliers"
+        }
       }
     },
     {

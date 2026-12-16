@@ -95,7 +95,7 @@ async function PostPageContent({ params }: PageProps<"/[locale]/news/[slug]">) {
       <header className="relative isolate overflow-hidden pb-14 pt-[calc(var(--header-h)+4.5rem)]">
         <div className="absolute inset-0 -z-10">
           <div className="sky-gradient absolute inset-0" />
-          <SkyBackdrop className="absolute inset-0" />
+          <SkyBackdrop className="absolute inset-0" jet="right" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink-950" />
         </div>
         <div className="container-x max-w-4xl">

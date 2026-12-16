@@ -22,3 +22,4 @@ export const InfraStream = dynamic(() => import("./Infra").then((m) => m.InfraSt
 export const SuppliersOrbit = dynamic(() => import("./Suppliers").then((m) => m.SuppliersOrbit), { ssr: false });
 export const SupplierSystems = dynamic(() => import("./SupplierSystems").then((m) => m.SupplierSystems), { ssr: false });
 export const InfraCentre = dynamic(() => import("./Infra").then((m) => m.InfraCentre), { ssr: false });
+export const ProductScene = dynamic(() => import("./Products").then((m) => m.ProductScene), { ssr: false });

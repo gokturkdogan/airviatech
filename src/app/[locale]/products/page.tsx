@@ -24,6 +24,7 @@ export default async function ProductsPage({ params }: PageProps<"/[locale]/prod
         title={t.hero.title}
         text={t.hero.text}
         crumbs={crumbs(locale, { label: navLabel(locale, "/products") })}
+        jet="arrive"
       />
       <section className="tone-light panel-light section-y">
         <div className="container-x">
