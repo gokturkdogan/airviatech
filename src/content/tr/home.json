@@ -7,7 +7,7 @@
     "eyebrow": "IATA sertifikalı NDC Aggregator",
     "titleTop": "Tek API.",
     "titleBottom": "Tüm Havayolları.",
-    "subtitle": "Uçak bileti satışında devrim yaratıyoruz. Seyahat dünyası değişiyor — öne geçme zamanı.",
+    "subtitle": "Uçak bileti satışında devrim yaratıyoruz. Seyahat dünyası değişiyor, öne geçme zamanı.",
     "primary": {
       "label": "Ürünlerimiz",
       "href": "/products"
@@ -124,7 +124,7 @@
   "solutions": {
     "eyebrow": "Acenteler için uçtan uca akıllı çözümler",
     "title": "Seyahat teknolojisinde geleceğin kapılarını aralayın",
-    "text": "AirviaTech, seyahat sektörünü ileri teknoloji ve tam entegre altyapısıyla yeniden tanımlıyor. İster IATA yetkili bir acente, ister kurumsal seyahat sağlayıcısı, isterse B2C platform olun — iş modelinize özel, kesintisiz ve yüksek performanslı çözümler sunuyoruz.",
+    "text": "AirviaTech, seyahat sektörünü ileri teknoloji ve tam entegre altyapısıyla yeniden tanımlıyor. İster IATA yetkili bir acente, ister kurumsal seyahat sağlayıcısı, isterse B2C platform olun; iş modelinize özel, kesintisiz ve yüksek performanslı çözümler sunuyoruz.",
     "items": [
       {
         "title": "B2B seyahat ve online uçak bileti satış sistemi",
@@ -151,7 +151,7 @@
         "image": "/images/photos/mobile.jpg"
       },
       {
-        "title": "AirviaTech API — seyahat deneyiminizi güçlendirin",
+        "title": "AirviaTech API: seyahat deneyiminizi güçlendirin",
         "text": "Geliştiricilere özel esnek API yapımız sayesinde özelleştirilebilir rezervasyon akışları ve güçlü entegrasyonlarla size özel seyahat deneyimleri yaratın.",
         "href": "/products/airviatech-api",
         "wide": true

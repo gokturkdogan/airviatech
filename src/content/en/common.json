@@ -1,88 +1,63 @@
 {
   "meta": {
     "siteName": "AirviaTech",
-    "titleTemplate": "%s — AirviaTech",
-    "defaultTitle": "AirviaTech — One API. All Airlines.",
+    "titleTemplate": "%s - AirviaTech",
+    "defaultTitle": "AirviaTech - One API. All Airlines.",
     "description": "AirviaTech is an IATA-certified NDC aggregator that unifies NDC, GDS, LCC, XML and charter content behind a single API for airlines, OTAs, TMCs and travel agencies."
   },
   "nav": {
     "home": "Home",
     "items": [
       {
+        "label": "Home",
+        "href": "/"
+      },
+      {
         "label": "About",
         "href": "/about",
         "children": [
           {
-            "label": "Who We Are",
-            "href": "/about",
-            "desc": "Our story, vision and mission"
-          },
-          {
             "label": "Career",
-            "href": "/about/career",
-            "desc": "Build the future of travel tech with us"
+            "href": "/about/career"
           }
-        ],
-        "feature": {
-          "image": "/images/photos/earth-night.jpg",
-          "title": "Built in Istanbul, flying worldwide",
-          "text": "Twenty years of airline distribution experience behind a modern, independent platform.",
-          "cta": "Get to know us"
-        }
+        ]
       },
       {
         "label": "AirviaTech",
         "href": "/airviatech",
         "children": [
           {
-            "label": "The Platform",
-            "href": "/airviatech",
-            "desc": "Next-generation flight ticketing system"
-          },
-          {
-            "label": "Features",
-            "href": "/airviatech/features",
-            "desc": "Fares, ancillaries and agency tools"
+            "label": "AirviaTech Features",
+            "href": "/airviatech/features"
           },
           {
             "label": "Our Infrastructure",
-            "href": "/airviatech/infrastructure",
-            "desc": "Cloud-native, secure and scalable"
+            "href": "/airviatech/infrastructure"
           }
-        ],
-        "feature": {
-          "image": "/images/photos/hologram-aircraft.jpg",
-          "title": "Every airline, one screen",
-          "text": "Search, book and service GDS, NDC and LCC content from a single platform.",
-          "cta": "Explore the platform"
-        }
+        ]
       },
       {
         "label": "Products",
         "href": "/products",
-        "children": "products",
-        "feature": {
-          "image": "/images/photos/global-network.jpg",
-          "title": "One API. All airlines.",
-          "text": "Seven products for agencies, OTAs, corporates and charter operators.",
-          "cta": "See all products"
-        }
+        "children": "products"
       },
       {
         "label": "Suppliers",
         "href": "/suppliers"
       },
       {
-        "label": "News & Insights",
+        "label": "News",
         "href": "/news"
       }
     ],
     "contact": "Contact",
-    "cta": "Talk to us",
+    "cta": "Let's Talk",
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
-    "allProducts": "All products"
+    "allProducts": "All products",
+    "liveProducts": "Recent Products",
+    "upcomingProducts": "Future Projects"
   },
   "ui": {
     "readMore": "Read more",
@@ -143,11 +118,11 @@
         "href": "/airviatech"
       },
       {
-        "label": "Features",
+        "label": "AirviaTech Features",
         "href": "/airviatech/features"
       },
       {
-        "label": "Infrastructure",
+        "label": "AirviaTech Infrastructure",
         "href": "/airviatech/infrastructure"
       },
       {
@@ -217,7 +192,7 @@
   "location": {
     "eyebrow": "Visit us",
     "title": "Arrivals: Istanbul headquarters",
-    "text": "Our team works from Dijitalpark Teknokent in Ataşehir, with branches in Antalya, Dubai and London. Drop by for a coffee — the gate is always open.",
+    "text": "Our team works from Dijitalpark Teknokent in Ataşehir, with branches in Antalya, Dubai and London. Drop by for a coffee; the gate is always open.",
     "arrival": "Arrival",
     "terminal": "Terminal",
     "gate": "Gate",

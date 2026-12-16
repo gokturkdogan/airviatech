@@ -146,7 +146,7 @@
         { "type": "p", "text": "Sabit kalıplara sıkışmış klasik yazılım çözümleri sunmak yerine; farklı pazarlara, iş ortaklarına ve ihtiyaçlara uyum sağlayabilen esnek bir platform olarak geliştirildi. AirviaTech'i farklı kılan temel özellikler:" },
         { "type": "ul", "items": ["Uzun vadeli büyümeyi destekleyen şeffaf ve ölçeklenebilir altyapı", "Düşük operasyonel maliyet ile yüksek içerik erişimi dengesi", "Yeni girişimlerden kurumsal yapılara kadar her seviyeye uygun modüler yapı", "Ek hizmetler, iptal ve iade gibi satış sonrası işlemleri kapsayan entegre özellikler", "B2B, B2C, kurumsal seyahat, OTA gibi farklı iş modellerine tam uyum"] },
         { "type": "quote", "text": "Misyonumuz; seyahat içeriğini herkes için daha akıllı, daha erişilebilir ve daha kârlı hale getirmek.", "cite": "AirviaTech" },
-        { "type": "p", "text": "Küresel ölçekte hazır bir altyapı ve iş ortağı öncelikli yaklaşımıyla AirviaTech, yalnızca bir ürün sunmuyor — modern seyahat dağıtımı için yeni bir standart belirliyor." }
+        { "type": "p", "text": "Küresel ölçekte hazır bir altyapı ve iş ortağı öncelikli yaklaşımıyla AirviaTech, yalnızca bir ürün sunmuyor, modern seyahat dağıtımı için yeni bir standart belirliyor." }
       ]
     },
     {
@@ -160,7 +160,7 @@
         { "type": "lead", "text": "Seyahat içeriklerinin daha hızlı, daha akıllı ve daha esnek dağıtılmasına yönelik artan talep doğrultusunda AirviaTech, yeni nesil bir içerik toplayıcı (aggregator) olarak global seyahat teknolojileri sahnesine adım atıyor." },
         { "type": "p", "text": "Online seyahat acenteleri, konsolidatörler, kurumsal seyahat yöneticileri ve B2C seyahat markalarının ihtiyaçlarını karşılamak üzere tasarlanan AirviaTech, gelişmiş entegrasyonları kullanıcı odaklı bir tasarımla buluşturuyor." },
         { "type": "p", "text": "GDS, LCC, NDC ve charter envanteri gibi çoklu kaynaklardan gelen uçuş içeriklerini tek bir geliştirici dostu API üzerinden erişilebilir hale getiriyor. Sonuç: daha az karmaşa, daha düşük maliyet ve pazara çok daha hızlı çıkış." },
-        { "type": "quote", "text": "Biz sadece içerik toplamakla kalmıyoruz — seyahat içeriğinin nasıl sunulduğunu, yönetildiğini ve satıldığını yeniden tasarlıyoruz.", "cite": "AirviaTech" },
+        { "type": "quote", "text": "Biz sadece içerik toplamakla kalmıyoruz; seyahat içeriğinin nasıl sunulduğunu, yönetildiğini ve satıldığını yeniden tasarlıyoruz.", "cite": "AirviaTech" },
         { "type": "p", "text": "Anlık rezervasyon altyapısı, satış sonrası hizmetler, esnek fiyatlama modelleri ve modüler yapılandırma seçenekleriyle AirviaTech, daha ilk günden büyümeyi destekleyecek şekilde inşa edildi." }
       ]
     }

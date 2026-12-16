@@ -134,25 +134,28 @@ export function readingTime(post: Post): number {
 }
 
 /** Navigation shape shared with client components. */
-export type NavChild = { label: string; href: string; desc?: string };
-export type NavFeature = { image: string; title: string; text: string; cta: string };
-export type NavItem = { label: string; href: string; children?: NavChild[]; feature?: NavFeature };
+export type NavChild = { label: string; href: string; desc?: string; upcoming?: boolean };
+export type NavItem = { label: string; href: string; children?: NavChild[] };
 
 export function getNavigation(locale: Locale): NavItem[] {
   const { nav } = getContent(locale, "common");
   const products = getProducts(locale);
   return nav.items.map((item) => {
-    const feature = "feature" in item ? item.feature : undefined;
     if (!("children" in item) || !item.children) return { label: item.label, href: item.href };
     if (typeof item.children === "string") {
       // "products" placeholder: the submenu is generated from products.json
       return {
         label: item.label,
         href: item.href,
-        children: products.map((p) => ({ label: p.name, href: `/products/${p.slug}`, desc: p.tagline })),
-        feature,
+        children: products.map((p) => ({
+          // the menu keeps the old site's own wording, the pages keep theirs
+          label: p.menu.name,
+          href: `/products/${p.slug}`,
+          desc: p.menu.tagline,
+          upcoming: "upcoming" in p && p.upcoming === true,
+        })),
       };
     }
-    return { label: item.label, href: item.href, children: item.children, feature };
+    return { label: item.label, href: item.href, children: item.children };
   });
 }

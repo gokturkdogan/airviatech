@@ -32,14 +32,16 @@ src/content/
 
 - **Rakamlar tek yerden değişir.** Metinlerdeki `{{airlines}}`, `{{dailyQueries}}` gibi ifadeler `site.json → tokens` alanından doldurulur. Sayaçlar `site.json → stats` alanından okunur. Değerlerin hepsi şimdilik eski siteden alınmış mock değerler.
 - **Çeviri kontrolü otomatik.** `src/lib/content.ts`, TR dosyalarını EN tipine atar. Bir anahtar eksikse ya da yapı farklıysa `tsc`/`build` hata verir.
-- **Ürün ve haber eklemek** için `products.json → items` veya `news.json → posts` dizisine kayıt eklemek yeterli. Sayfa, menü, footer ve sitemap kendiliğinden güncellenir. Slug'lar iki dilde aynı olmalı.
+- **Ürün ve haber eklemek** için `products.json → items` veya `news.json → posts` dizisine kayıt eklemek yeterli. Sayfa, menü, footer ve sitemap kendiliğinden güncellenir. Slug'lar iki dilde aynı olmalı; haberlerde ayrıca aşağıdaki URL notuna bakın.
 - **Figür seçimi.** `figure` alanı bir Hairline figür adı alır (`Hub`, `Relay`, `Terminal`, `Cabinet`, `Phone` vb.).
 - **Panel/CMS'e taşırken** yalnızca `src/lib/content.ts` değişir. Aynı fonksiyon imzaları (`getContent`, `getProducts`, `getPosts`…) korunursa sayfalara dokunmak gerekmez.
 
 ## Diller ve URL'ler
 
-- `/en/...` ve `/tr/...`. Kök adres, çerezdeki tercih → `Accept-Language` → `en` sırasıyla yönlendirilir (`src/proxy.ts`).
-- Eski WordPress URL'leri (`/our-products`, `/tr/hakkimizda`, eski haber slug'ları…) `next.config.ts` içinde 308 ile yeni adreslere yönlendirilir.
+- URL'ler eski WordPress sitesiyle birebir aynı: İngilizce kökte (`/about/`, `/our-products/`, `/news-insights/`, `/contact-us/`, haberler `/<slug>/`), Türkçe `/tr/` altında Türkçe slug'larla (`/tr/hakkimizda/`, `/tr/urunlerimiz/`, `/tr/products/airviatech-b2c/`…). Hepsi `/` ile biter.
+- Harita `src/lib/routes.ts` içinde. `src/proxy.ts` bu adresleri `src/app/[locale]/…` sayfalarına rewrite eder; `/en/...` ve `/tr/about` gibi uygulama adreslerini 301 ile asıl adrese yönlendirir. Linkler her zaman `localePath` ile üretilir.
+- Kök adreste dil, çerezdeki tercih → `Accept-Language` → `en` sırasıyla seçilir.
+- **Yeni haber eklerken** slug'ı `routes.ts → POSTS_TR` haritasına da ekleyin (Türkçe slug ile); İngilizce haberler kökte olduğu için bu liste olmadan açılmaz. Ürünlerde Türkçe slug isteğe bağlı (`PRODUCTS_TR`).
 - Her sayfada canonical ve hreflang tanımlı. `sitemap.xml` ve `robots.txt` otomatik üretilir.
 
 ## Dizinler

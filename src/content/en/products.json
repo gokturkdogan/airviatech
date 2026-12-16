@@ -17,6 +17,11 @@
       "slug": "airviatech-aggregator",
       "name": "AirviaTech Aggregator",
       "tagline": "The ultimate airline content solution",
+      "menu": {
+        "name": "AirviaTech Aggregator",
+        "tagline": "The Ultimate Airline Content Solution",
+        "footer": "AirviaTech Aggregator"
+      },
       "category": "Content distribution",
       "figure": "Settle",
       "image": "/images/photos/global-network.jpg",
@@ -31,7 +36,7 @@
           "title": "Key features & benefits",
           "layout": "grid",
           "items": [
-            { "title": "Multi-GDS & NDC support", "text": "Direct connectivity with multiple GDSs and NDC airline systems for exclusive airline fares. Manage multiple IATA and agency accounts in one centralized system — fully compliant with IATA NDC standards for the richest content and ancillaries." },
+            { "title": "Multi-GDS & NDC support", "text": "Direct connectivity with multiple GDSs and NDC airline systems for exclusive airline fares. Manage multiple IATA and agency accounts in one centralized system, fully compliant with IATA NDC standards for the richest content and ancillaries." },
             { "title": "Dynamic pricing & smart fare optimization", "text": "AI-powered dynamic pricing models, integration with negotiated, published and corporate fares, and real-time fare comparison across providers so you always get the best deal." },
             { "title": "Advanced search & booking", "text": "Multi-city, one-way and round-trip itineraries, real-time availability with instant confirmation, and comprehensive seat selection and cabin class options." },
             { "title": "Custom API & white-label", "text": "Powerful API integrations for existing systems, fully branded B2B and B2C white-label platforms, and custom markups, commissions and discounts per market segment." },
@@ -40,7 +45,7 @@
         },
         {
           "title": "Seamless airline content & ancillary services",
-          "intro": "AirviaTech Aggregator doesn't stop at ticketing — it lets travel businesses offer additional services that enhance the journey:",
+          "intro": "AirviaTech Aggregator doesn't stop at ticketing. It lets travel businesses offer additional services that enhance the journey:",
           "layout": "list",
           "items": [
             { "text": "Baggage allowance purchases & paid seat selection" },
@@ -74,13 +79,18 @@
       ],
       "closing": {
         "title": "Revolutionize your flight booking operations",
-        "text": "With AirviaTech Aggregator, travel businesses gain unparalleled access to global airline inventory, enhanced pricing strategies and superior booking capabilities — all through a single, powerful platform."
+        "text": "With AirviaTech Aggregator, travel businesses gain unparalleled access to global airline inventory, enhanced pricing strategies and superior booking capabilities, all through a single, powerful platform."
       }
     },
     {
       "slug": "airviago-charter",
       "name": "AirviaGo Charter",
       "tagline": "Charter & block seat management platform",
+      "menu": {
+        "name": "AirviaGo Charter",
+        "tagline": "Charter Block Seat Management Platform",
+        "footer": "AirviaGo Charter"
+      },
       "category": "Charter operations",
       "figure": "Slow",
       "image": "/images/photos/charter.jpg",
@@ -93,7 +103,7 @@
       "sections": [
         {
           "title": "Features & benefits",
-          "intro": "Maximize efficiency, minimize hassle — AirviaGo Charter simplifies your charter operations.",
+          "intro": "Maximize efficiency, minimize hassle: AirviaGo Charter simplifies your charter operations.",
           "layout": "grid",
           "items": [
             { "title": "Flight & inventory management", "text": "Integrate your aircraft and inventory. Schedule flights for specific destinations on different dates, defining seat classes, quantities and pricing." },
@@ -108,7 +118,7 @@
         },
         {
           "title": "Why choose AirviaGo Charter?",
-          "intro": "Real-time data means real-time control — optimize your capacity like never before.",
+          "intro": "Real-time data means real-time control. Optimize your capacity like never before.",
           "layout": "list",
           "items": [
             { "text": "Easy to use and quick integration" },
@@ -127,6 +137,11 @@
       "slug": "airviatech-api",
       "name": "AirviaTech API",
       "tagline": "Custom integration & API services",
+      "menu": {
+        "name": "AirviaTech API",
+        "tagline": "Custom Integration & API Services",
+        "footer": "AirviaTech API"
+      },
       "category": "Developers",
       "figure": "Relay",
       "image": "/images/photos/api.jpg",
@@ -156,8 +171,8 @@
           "items": [
             { "title": "Developer-friendly platform", "text": "Clear, streamlined documentation lets you launch projects quickly. Easily adapt the API to your systems and integrate business processes smoothly." },
             { "title": "Cost & risk management", "text": "Consolidating multiple GDS and airline integrations into one solution reduces operational risk, minimizes development and maintenance costs, and lets your team focus on growth." },
-            { "title": "Fast & seamless integration", "text": "Our next-generation architecture allows quick and secure integration of AirviaTech services into your systems — get up and running without delay." },
-            { "title": "Tailor-made experiences", "text": "You don't just integrate — you design experiences. Customize your front-end, service flow and sales strategy exactly how you want." }
+            { "title": "Fast & seamless integration", "text": "Our next-generation architecture allows quick and secure integration of AirviaTech services into your systems and get up and running without delay." },
+            { "title": "Tailor-made experiences", "text": "You don't just integrate, you design experiences. Customize your front-end, service flow and sales strategy exactly how you want." }
           ]
         },
         {
@@ -173,13 +188,18 @@
       ],
       "closing": {
         "title": "Empower your digital transformation",
-        "text": "AirviaTech API is more than a technical tool — it's your strategic partner in digital innovation. Redefine your customer experience, stand out from the competition and lead the future of travel tech."
+        "text": "AirviaTech API is more than a technical tool; it's your strategic partner in digital innovation. Redefine your customer experience, stand out from the competition and lead the future of travel tech."
       }
     },
     {
       "slug": "airviatech-agent",
       "name": "AirviaTech Agent",
       "tagline": "B2B solutions",
+      "menu": {
+        "name": "AirviaTech Agent",
+        "tagline": "B2B Solutions",
+        "footer": "AirviaTech Agent"
+      },
       "category": "B2B",
       "figure": "Rebuild",
       "image": "/images/photos/b2b.jpg",
@@ -244,8 +264,14 @@
     },
     {
       "slug": "airviatech-e-commerce",
+      "upcoming": true,
       "name": "AirviaTech E-Commerce",
       "tagline": "B2C solutions",
+      "menu": {
+        "name": "AirviaTech E-Commerce",
+        "tagline": "B2C Solutions",
+        "footer": "AirviaTech E-Commerce"
+      },
       "category": "B2C",
       "figure": "Basket",
       "image": "/images/photos/b2c.jpg",
@@ -282,8 +308,14 @@
     },
     {
       "slug": "airviatech-app",
+      "upcoming": true,
       "name": "AirviaTech APP",
       "tagline": "Mobile solutions",
+      "menu": {
+        "name": "AirviaTech APP",
+        "tagline": "Mobile Solutions",
+        "footer": "AirviaTech APP"
+      },
       "category": "Mobile",
       "figure": "Phone",
       "image": "/images/photos/mobile.jpg",
@@ -327,13 +359,19 @@
       ],
       "closing": {
         "title": "The future of travel fits in your pocket",
-        "text": "Mobile is no longer an option — it's the primary platform. Deliver a seamless, accessible and efficient experience that builds customer loyalty and increases conversion rates."
+        "text": "Mobile is no longer an option; it's the primary platform. Deliver a seamless, accessible and efficient experience that builds customer loyalty and increases conversion rates."
       }
     },
     {
       "slug": "airviatech-enterprise",
+      "upcoming": true,
       "name": "AirviaTech Enterprise",
       "tagline": "Enterprise sales platform",
+      "menu": {
+        "name": "AirviaTech Enterprise",
+        "tagline": "Enterprise Sales Platform",
+        "footer": "AirviaTech Enterprise"
+      },
       "category": "Corporate travel",
       "figure": "Stack",
       "image": "/images/photos/corporate.jpg",
@@ -341,12 +379,12 @@
       "subheadline": "Smart travel solutions for smart companies",
       "intro": [
         "AirviaTech Enterprise is a powerful sales and management platform designed to help travel agencies provide tailored services to their corporate clients.",
-        "Its flexible structure offers both travel managers and employees a fully compliant reservation experience aligned with corporate policies and workflows — unifying efficiency, control and cost advantages in a single platform."
+        "Its flexible structure offers both travel managers and employees a fully compliant reservation experience aligned with corporate policies and workflows, unifying efficiency, control and cost advantages in a single platform."
       ],
       "sections": [
         {
           "title": "Setting the new standard in corporate travel",
-          "intro": "Multiple locations, dozens of employees, tight schedules and strict budgets — AirviaTech Enterprise simplifies this complexity with centralized management:",
+          "intro": "Multiple locations, dozens of employees, tight schedules and strict budgets: AirviaTech Enterprise simplifies this complexity with centralized management:",
           "layout": "list",
           "items": [
             { "text": "Manage flights, hotels and transfers from a single platform" },
@@ -358,7 +396,7 @@
           "title": "Everything a travel manager needs",
           "layout": "grid",
           "items": [
-            { "title": "Policy compliance & approvals", "text": "The system enforces company travel policies, filters results accordingly and automates approvals — with multi-level flows and instant notifications for high-budget trips." },
+            { "title": "Policy compliance & approvals", "text": "The system enforces company travel policies, filters results accordingly and automates approvals, with multi-level flows and instant notifications for high-budget trips." },
             { "title": "Advanced search & booking", "text": "Detailed search filters and a fast booking flow so travelers find compliant options in seconds." },
             { "title": "Integrated payment & expenses", "text": "Corporate cards, department budgets or employee cards; automatic expense recording and post-trip reimbursement workflows." },
             { "title": "Itineraries & notifications", "text": "Detailed itineraries with Google and Outlook calendar sync, reminders, check-in alerts and centralized management for CTMs." },
@@ -368,7 +406,7 @@
       ],
       "closing": {
         "title": "Transform your corporate travel experience",
-        "text": "AirviaTech Enterprise is more than a booking platform — it's a smart management tool that optimizes your company's travel strategy. Enhance employee satisfaction, reduce costs, digitize operations and improve governance."
+        "text": "AirviaTech Enterprise is more than a booking platform; it's a smart management tool that optimizes your company's travel strategy. Enhance employee satisfaction, reduce costs, digitize operations and improve governance."
       }
     }
   ]

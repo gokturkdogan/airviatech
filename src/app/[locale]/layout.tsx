@@ -106,6 +106,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             close: common.nav.close,
             language: common.nav.language,
             allProducts: common.nav.allProducts,
+            liveProducts: common.nav.liveProducts,
+            upcomingProducts: common.nav.upcomingProducts,
           }}
         />
         <main id="main">{children}</main>

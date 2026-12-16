@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Contact",
-    "description": "Contact AirviaTech — offices in Istanbul, Antalya, Dubai and London. Send your query or request a callback."
+    "description": "Contact AirviaTech: offices in Istanbul, Antalya, Dubai and London. Send your query or request a callback."
   },
   "hero": {
     "eyebrow": "Connect – Collaborate – Grow",
@@ -29,7 +29,7 @@
     "consent": "I agree that AirviaTech may contact me about my request.",
     "submit": "Send message",
     "sending": "Sending…",
-    "success": "Thank you for your message. It has been sent — we'll be in touch shortly.",
+    "success": "Thank you for your message. It has been sent and we'll be in touch shortly.",
     "error": "There was an error trying to send your message. Please try again later.",
     "required": "Please fill in the required fields."
   }

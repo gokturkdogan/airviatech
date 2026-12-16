@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "İletişim",
-    "description": "AirviaTech ile iletişime geçin — İstanbul, Antalya, Dubai ve Londra ofisleri. Mesajınızı paylaşın, sizi arayalım."
+    "description": "AirviaTech ile iletişime geçin: İstanbul, Antalya, Dubai ve Londra ofisleri. Mesajınızı paylaşın, sizi arayalım."
   },
   "hero": {
     "eyebrow": "İletişime Geç – İş Birliği Yap – Değer Yarat",
@@ -29,7 +29,7 @@
     "consent": "Talebimle ilgili AirviaTech'in benimle iletişime geçmesini kabul ediyorum.",
     "submit": "Gönder",
     "sending": "Gönderiliyor…",
-    "success": "Mesajınız için teşekkürler. Mesajınız iletildi — en kısa sürede sizinle iletişime geçeceğiz.",
+    "success": "Mesajınız için teşekkürler. Mesajınız iletildi, en kısa sürede sizinle iletişime geçeceğiz.",
     "error": "Mesajınız gönderilirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
     "required": "Lütfen zorunlu alanları doldurun."
   }

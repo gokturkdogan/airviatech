@@ -24,7 +24,12 @@ export function Footer({ locale }: { locale: Locale }) {
   const site = getSite();
   const board = footer.board;
 
-  const destinations = [...getNavigation(locale).map((n) => ({ label: n.label, href: n.href })), { label: nav.contact, href: "/contact" }];
+  const destinations = [
+    ...getNavigation(locale)
+      .filter((n) => n.href !== "/")
+      .map((n) => ({ label: n.label, href: n.href })),
+    { label: nav.contact, href: "/contact" },
+  ];
   const rows: BoardRow[] = destinations.slice(0, FLIGHTS.length).map((d, i) => ({
     ...FLIGHTS[i],
     destination: d.label,
@@ -112,16 +117,31 @@ export function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* product links as a quiet strip */}
+      {/* the old site's three footer menus */}
       <div className="container-x">
-        <nav aria-label={footer.productsTitle} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-white/8 py-5 text-sm">
-          <span className="eyebrow !text-fog/50">{footer.productsTitle}</span>
-          {products.map((p) => (
-            <Link key={p.slug} href={localePath(locale, `/products/${p.slug}`)} className="text-fog/75 transition-colors hover:text-white">
-              {p.name}
-            </Link>
+        <div className="grid gap-8 border-y border-white/8 py-8 text-sm sm:grid-cols-3">
+          {[
+            {
+              title: footer.productsTitle,
+              links: products.map((p) => ({ label: p.menu.footer, href: `/products/${p.slug}` })),
+            },
+            { title: footer.pagesTitle, links: footer.pages },
+            { title: footer.companyTitle, links: footer.company },
+          ].map((menu) => (
+            <nav key={menu.title} aria-label={menu.title}>
+              <p className="eyebrow !text-fog/50">{menu.title}</p>
+              <ul className="mt-4 space-y-2.5">
+                {menu.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={localePath(locale, l.href)} className="text-fog/75 transition-colors hover:text-white">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ))}
-        </nav>
+        </div>
       </div>
 
       <TakeoffStage tower={board.tower} atc={board.atc} caption={board.runway} />

@@ -53,7 +53,7 @@ export function FlightMapStage({
             </span>
             <span className="text-fog/50">GS</span>
             <span data-kts className="text-right tabular-nums text-sky-soft">
-              — kt
+              000 kt
             </span>
           </div>
         )}

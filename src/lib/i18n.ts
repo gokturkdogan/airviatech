@@ -1,3 +1,5 @@
+import { pageOf, publicPath } from "./routes";
+
 export const locales = ["en", "tr"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
@@ -12,21 +14,21 @@ export function hasLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
 }
 
-/** Prefix an internal path with the locale: ("tr", "/about") -> "/tr/about" */
+/**
+ * Public URL of an internal path: ("en", "/products") -> "/our-products/",
+ * ("tr", "/about") -> "/tr/hakkimizda/". See src/lib/routes.ts.
+ */
 export function localePath(locale: Locale, path = "/"): string {
   if (/^(https?:|mailto:|tel:|#)/.test(path)) return path;
   const clean = path.startsWith("/") ? path : `/${path}`;
-  return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
+  const cut = clean.search(/[?#]/);
+  return cut === -1 ? publicPath(locale, clean) : publicPath(locale, clean.slice(0, cut)) + clean.slice(cut);
 }
 
-/** Swap the locale segment of a pathname: "/en/about" -> "/tr/about" */
+/** The same page in another language: "/about/" -> "/tr/hakkimizda/". Unknown pages fall back to that language's home. */
 export function switchLocalePath(pathname: string, target: Locale): string {
-  const parts = pathname.split("/");
-  if (parts.length > 1 && hasLocale(parts[1])) {
-    parts[1] = target;
-    return parts.join("/") || `/${target}`;
-  }
-  return localePath(target, pathname);
+  const page = pageOf(pathname);
+  return publicPath(target, page ? page.path : "/");
 }
 
 export function formatDate(date: string, locale: Locale): string {

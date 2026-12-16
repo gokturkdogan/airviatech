@@ -6,7 +6,7 @@
   "hero": {
     "eyebrow": "Yenilik Yaratın – Bağlantı Kurun – Güç Katın",
     "title": "Seyahat teknolojisinin geleceğini yeniden tanımlıyoruz",
-    "text": "AirviaTech olarak yenilikçi ve güçlü çevrim içi uçak bileti yazılımları sunmaya kararlıyız — yüksek deneyime ve uzmanlığa sahip ekibimizle."
+    "text": "AirviaTech olarak yenilikçi ve güçlü çevrim içi uçak bileti yazılımları sunmaya kararlıyız. Bunu yüksek deneyime ve uzmanlığa sahip ekibimizle yapıyoruz."
   },
   "story": {
     "title": "Uçuş dağıtımının kokpitinde 20 yıl",
@@ -14,7 +14,7 @@
       "Yüksek deneyime ve uzmanlığa sahip ekibimizle, seyahat sektörüne özel olarak geliştirilmiş en güvenilir ve en ileri düzey yazılımları üretiyoruz.",
       "Çevrim içi uçak bileti teknolojilerinde 20 yıllık deneyimimizle bugüne kadar {{projects}} sistemi başarıyla entegre ettik ve her gün {{dailyQueries}} uçuş sorgusunu işliyoruz. Sürekli gelişen altyapımız sayesinde sektördeki en iyi kullanıcı deneyimini sunuyoruz.",
       "AirviaTech, hem çevrim içi hem de çevrim dışı çalışan seyahat acentelerini, toptancıları ve tur operatörlerini yeni nesil rezervasyon sistemleri ve biletleme çözümleriyle güçlendiriyor.",
-      "Daha geniş bir havayolu ağına erişin, daha akıllı çözümlerle tanışın ve kesintisiz bağlantının keyfini yaşayın — seyahatin geleceğini bugünden deneyimleyin."
+      "Daha geniş bir havayolu ağına erişin, daha akıllı çözümlerle tanışın ve kesintisiz bağlantının keyfini yaşayın; seyahatin geleceğini bugünden deneyimleyin."
     ],
     "image": "/images/photos/business-aircraft.jpg"
   },
@@ -41,7 +41,7 @@
     "items": [
       { "title": "Karmaşıklığı basitleştiriyoruz", "text": "Akıllı platformumuz, havayolları ile seyahat satıcıları arasındaki engelleri ortadan kaldırarak uçuş rezervasyonunu sorunsuz hale getirir." },
       { "title": "Geliri maksimuma çıkarıyoruz", "text": "NDC bağlantılarını optimize ederek havayollarının doğrudan satışlarını artırmasına, seyahat satıcılarının da yeni gelir kaynakları keşfetmesine yardımcı oluyoruz." },
-      { "title": "Müşteri deneyimini yükseltiyoruz", "text": "Kişiselleştirilmiş ücretler, ek hizmetler ve esnek rezervasyon sonrası yönetim — hepsi tek bir noktada." }
+      { "title": "Müşteri deneyimini yükseltiyoruz", "text": "Kişiselleştirilmiş ücretler, ek hizmetler ve esnek rezervasyon sonrası yönetim: hepsi tek bir noktada." }
     ]
   },
   "technology": {

@@ -7,7 +7,7 @@
     "eyebrow": "IATA-certified NDC Aggregator",
     "titleTop": "One API.",
     "titleBottom": "All Airlines.",
-    "subtitle": "Revolutionizing flight retail for airlines and agencies. Air retailing is evolving — stay ahead.",
+    "subtitle": "Revolutionizing flight retail for airlines and agencies. Air retailing is evolving. Stay ahead.",
     "primary": {
       "label": "Our products",
       "href": "/products"
@@ -90,7 +90,7 @@
     {
       "kicker": "AirviaTech Next-Generation",
       "title": "Infrastructure",
-      "text": "Designed with the latest technology, AirviaTech delivers a powerful, flexible and scalable infrastructure to optimize global booking operations effortlessly — next-generation infrastructure for maximum performance.",
+      "text": "Designed with the latest technology, AirviaTech delivers a powerful, flexible and scalable infrastructure to optimize global booking operations effortlessly: next-generation infrastructure for maximum performance.",
       "tagline": "Powerful, flexible & scalable",
       "href": "/airviatech/infrastructure",
       "image": "/images/photos/mission.jpg"
@@ -109,7 +109,7 @@
   "certification": {
     "eyebrow": "IATA ARM · System Provider for Sellers",
     "title": "Türkiye's first and only IATA-certified aggregator",
-    "text": "AirviaTech has been officially recognised under IATA's Airline Retailing Maturity (ARM) Index as a System Provider for Sellers — confirming that airline content is delivered through a transparent, neutral and standards-compliant infrastructure.",
+    "text": "AirviaTech has been officially recognised under IATA's Airline Retailing Maturity (ARM) Index as a System Provider for Sellers, confirming that airline content is delivered through a transparent, neutral and standards-compliant infrastructure.",
     "cta": {
       "label": "Read the announcement",
       "href": "/news/airviatech-becomes-the-first-iata-certified-aggregator-based-in-turkey"
@@ -151,7 +151,7 @@
         "image": "/images/photos/mobile.jpg"
       },
       {
-        "title": "AirviaTech API — powering your travel experience",
+        "title": "AirviaTech API: powering your travel experience",
         "text": "Craft unique travel solutions with AirviaTech API. Unlock the ultimate customization potential and create seamless, high-performance booking experiences.",
         "href": "/products/airviatech-api",
         "wide": true

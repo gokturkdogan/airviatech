@@ -43,7 +43,7 @@ export function ContactForm({ labels, locale }: { labels: Labels; locale: string
     setState("sending");
     const data = Object.fromEntries(new FormData(form).entries());
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/contact/", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...data, topic, locale }),

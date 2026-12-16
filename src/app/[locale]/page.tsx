@@ -170,7 +170,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               <div className="relative rounded-full bg-white p-6 shadow-[0_40px_90px_-40px_rgb(0_0_0/0.7)]">
                 <Image
                   src="/images/badges/iata-arm-system-provider.png"
-                  alt="IATA Airline Retailing Maturity — System Provider"
+                  alt="IATA Airline Retailing Maturity: System Provider"
                   width={600}
                   height={600}
                   className="h-auto w-full"

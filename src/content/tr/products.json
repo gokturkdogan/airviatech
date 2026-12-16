@@ -17,6 +17,11 @@
       "slug": "airviatech-aggregator",
       "name": "AirviaTech Aggregator",
       "tagline": "En iyi havayolu içeriği çözümü",
+      "menu": {
+        "name": "AirviaTech Aggregator",
+        "tagline": "Uçuş İçeriğinde Sınır Tanımayan Teknoloji",
+        "footer": "AirviaTech Havayolu Aggregator"
+      },
       "category": "İçerik dağıtımı",
       "figure": "Settle",
       "image": "/images/photos/global-network.jpg",
@@ -40,7 +45,7 @@
         },
         {
           "title": "Sadece bilet değil, deneyim satarsınız",
-          "intro": "AirviaTech Aggregator biletleme ile sınırlı kalmaz — seyahat deneyimini zenginleştiren ek hizmetleri de sunar:",
+          "intro": "AirviaTech Aggregator biletleme ile sınırlı kalmaz; seyahat deneyimini zenginleştiren ek hizmetleri de sunar:",
           "layout": "list",
           "items": [
             { "text": "Bagaj hakkı satın alma ve ücretli koltuk seçimi" },
@@ -81,6 +86,11 @@
       "slug": "airviago-charter",
       "name": "AirviaGo Charter",
       "tagline": "Charter ve blok koltuk yönetim platformu",
+      "menu": {
+        "name": "AirviaGo Charter",
+        "tagline": "Charter Blok Koltuk Yönetim Platformu",
+        "footer": "AirviaGo Charter Sistemi"
+      },
       "category": "Charter operasyonları",
       "figure": "Slow",
       "image": "/images/photos/charter.jpg",
@@ -108,7 +118,7 @@
         },
         {
           "title": "Neden AirviaGo Charter?",
-          "intro": "Anlık veriler sayesinde operasyonel kontrol sizde — kapasite yönetiminde yeni bir seviye.",
+          "intro": "Anlık veriler sayesinde operasyonel kontrol sizde: kapasite yönetiminde yeni bir seviye.",
           "layout": "list",
           "items": [
             { "text": "Kullanımı kolay, hızlı entegrasyon" },
@@ -127,6 +137,11 @@
       "slug": "airviatech-api",
       "name": "AirviaTech API",
       "tagline": "Özelleştirilmiş entegrasyon ve API hizmetleri",
+      "menu": {
+        "name": "AirviaTech API",
+        "tagline": "İşinize Özel Entegrasyon ve API Çözümleri",
+        "footer": "AirviaTech API"
+      },
       "category": "Geliştiriciler",
       "figure": "Relay",
       "image": "/images/photos/api.jpg",
@@ -173,13 +188,18 @@
       ],
       "closing": {
         "title": "Dijital dönüşümünüze güç katın",
-        "text": "AirviaTech API sadece teknik bir araç değil — dijital inovasyon yolculuğunuzda stratejik bir iş ortağınızdır. Müşteri deneyimini yeniden tanımlayın ve seyahat teknolojilerinin geleceğine liderlik edin."
+        "text": "AirviaTech API sadece teknik bir araç değil, dijital inovasyon yolculuğunuzda stratejik bir iş ortağınızdır. Müşteri deneyimini yeniden tanımlayın ve seyahat teknolojilerinin geleceğine liderlik edin."
       }
     },
     {
       "slug": "airviatech-agent",
       "name": "AirviaTech Acenta B2B",
       "tagline": "B2B uygulamalar",
+      "menu": {
+        "name": "AirviaTech Agent",
+        "tagline": "B2B Uygulamaları",
+        "footer": "AirviaTech Acenta B2B"
+      },
       "category": "B2B",
       "figure": "Rebuild",
       "image": "/images/photos/b2b.jpg",
@@ -244,8 +264,14 @@
     },
     {
       "slug": "airviatech-e-commerce",
+      "upcoming": true,
       "name": "AirviaTech E-Ticaret",
       "tagline": "B2C uygulamalar",
+      "menu": {
+        "name": "AirviaTech E-Ticaret",
+        "tagline": "B2C Uygulamalar",
+        "footer": "AirviaTech B2C"
+      },
       "category": "B2C",
       "figure": "Basket",
       "image": "/images/photos/b2c.jpg",
@@ -282,8 +308,14 @@
     },
     {
       "slug": "airviatech-app",
+      "upcoming": true,
       "name": "AirviaTech Mobil Uygulama",
       "tagline": "Mobil uygulamalar",
+      "menu": {
+        "name": "AirviaTech APP",
+        "tagline": "Mobile Uygulamalar",
+        "footer": "AirviaTech Mobil Uygulama"
+      },
       "category": "Mobil",
       "figure": "Phone",
       "image": "/images/photos/mobile.jpg",
@@ -332,8 +364,14 @@
     },
     {
       "slug": "airviatech-enterprise",
+      "upcoming": true,
       "name": "AirviaTech Kurumsal",
       "tagline": "Kurumsal satış platformu",
+      "menu": {
+        "name": "AirviaTech Kurumsal",
+        "tagline": "Kurumsal Seyahat Platformu",
+        "footer": "AirviaTech Kurumsal"
+      },
       "category": "Kurumsal seyahat",
       "figure": "Stack",
       "image": "/images/photos/corporate.jpg",
@@ -341,7 +379,7 @@
       "subheadline": "Akıllı işletmelerin tercihi: akıllı seyahat yönetimi",
       "intro": [
         "AirviaTech Kurumsal, seyahat acentelerinin kurumsal müşterilerine özel hizmetler sunabilmesi için geliştirilmiş güçlü bir satış ve yönetim platformudur.",
-        "Esnek yapısı sayesinde hem seyahat yöneticilerine hem de çalışanlara şirket politikalarıyla uyumlu bir rezervasyon deneyimi sunar — verimlilik, kontrol ve maliyet avantajlarını tek platformda birleştirir."
+        "Esnek yapısı sayesinde hem seyahat yöneticilerine hem de çalışanlara şirket politikalarıyla uyumlu bir rezervasyon deneyimi sunar; verimlilik, kontrol ve maliyet avantajlarını tek platformda birleştirir."
       ],
       "sections": [
         {
@@ -368,7 +406,7 @@
       ],
       "closing": {
         "title": "Kurumsal seyahat deneyiminizi dönüştürün",
-        "text": "AirviaTech Kurumsal yalnızca bir rezervasyon platformu değil — şirketinizin seyahat stratejisini optimize eden akıllı bir yönetim aracıdır. Çalışan memnuniyetini artırın, maliyetleri azaltın ve yönetim süreçlerini güçlendirin."
+        "text": "AirviaTech Kurumsal yalnızca bir rezervasyon platformu değil, şirketinizin seyahat stratejisini optimize eden akıllı bir yönetim aracıdır. Çalışan memnuniyetini artırın, maliyetleri azaltın ve yönetim süreçlerini güçlendirin."
       }
     }
   ]

@@ -18,7 +18,7 @@ export function NewsletterForm({ labels, locale }: { labels: Labels; locale: str
     }
     setState("sending");
     try {
-      const res = await fetch("/api/newsletter", {
+      const res = await fetch("/api/newsletter/", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, locale }),

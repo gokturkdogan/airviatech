@@ -5,12 +5,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { NavItem } from "@/lib/content";
+import type { NavChild, NavItem } from "@/lib/content";
 import { LOCALE_COOKIE, localeMeta, localePath, locales, switchLocalePath, type Locale } from "@/lib/i18n";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { pageOf } from "@/lib/routes";
 
-type Labels = { contact: string; cta: string; menu: string; close: string; language: string; allProducts: string };
+type Labels = {
+  contact: string;
+  cta: string;
+  menu: string;
+  close: string;
+  language: string;
+  allProducts: string;
+  liveProducts: string;
+  upcomingProducts: string;
+};
 
 function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
@@ -44,128 +54,178 @@ function LanguageSwitch({ locale, pathname, label }: { locale: Locale; pathname:
   );
 }
 
-/** Icon for each menu destination (falls back to a plane). */
-const NAV_ICONS: Record<string, IconName> = {
-  "/about": "building",
-  "/about/career": "briefcase",
-  "/airviatech": "layers",
-  "/airviatech/features": "sliders",
-  "/airviatech/infrastructure": "server",
-  "/products/airviatech-aggregator": "globe",
-  "/products/airviago-charter": "plane",
-  "/products/airviatech-api": "code",
-  "/products/airviatech-agent": "users",
-  "/products/airviatech-e-commerce": "cart",
-  "/products/airviatech-app": "mobile",
-  "/products/airviatech-enterprise": "briefcase",
+type PanelProps = {
+  items: NavChild[];
+  locale: Locale;
+  /** internal path of the current page */
+  here?: string;
+  onNavigate: (e: React.MouseEvent<HTMLElement>) => void;
 };
 
+/** Icons of the launched products, after the old site's menu. */
+const PRODUCT_ICONS: Record<string, IconName> = {
+  "/products/airviatech-aggregator": "compress",
+  "/products/airviago-charter": "handshake",
+  "/products/airviatech-api": "link",
+  "/products/airviatech-agent": "users",
+};
+
+/** The old site's "coming soon" speech-bubble stamp, redrawn in brand colours. */
+function ComingSoonMark() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="size-full" style={{ fontFamily: "var(--font-display)" }}>
+      <path
+        d="M32 13a19 19 0 1 0 12.6 33.2l5.4 2.8-1.6-6A19 19 0 0 0 32 13Z"
+        fill="none"
+        stroke="var(--color-coral)"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <text x="32" y="30" textAnchor="middle" fontSize="9" fontWeight="800" fill="var(--color-coral)" textLength="27" lengthAdjust="spacingAndGlyphs">
+        COMING
+      </text>
+      <text x="32" y="40.5" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--color-ink-950)" textLength="23" lengthAdjust="spacingAndGlyphs">
+        SOON
+      </text>
+      {/* quote marks */}
+      <path d="M8 27.5c0-3.2 1.4-5.3 3.8-6.5l.7 1.1c-1.3.8-2 1.8-2.1 3h1.8v3.4H8Zm5.2 0c0-3.2 1.4-5.3 3.8-6.5l.7 1.1c-1.3.8-2 1.8-2.1 3h1.8v3.4h-4.2Z" fill="var(--color-coral)" />
+      <path d="M8 27.5c0-3.2 1.4-5.3 3.8-6.5l.7 1.1c-1.3.8-2 1.8-2.1 3h1.8v3.4H8Zm5.2 0c0-3.2 1.4-5.3 3.8-6.5l.7 1.1c-1.3.8-2 1.8-2.1 3h1.8v3.4h-4.2Z" fill="var(--color-ink-950)" transform="rotate(180 32 32) translate(-2 -6)" />
+    </svg>
+  );
+}
+
+/** Plain list after the old site's sub-menus: near-white, divided, no descriptions. */
+function PanelGroup({ items, locale, here, onNavigate }: PanelProps) {
+  return (
+    <ul className="w-[245px] overflow-hidden rounded-2xl bg-snow shadow-[0_24px_60px_-24px_rgb(4_6_20/0.55)]">
+      {items.map((child) => {
+        const href = localePath(locale, child.href);
+        const current = here === child.href;
+        return (
+          <li key={child.href} className="border-t border-ink-950/[0.07] first:border-t-0">
+            <Link
+              href={href}
+              onClick={onNavigate}
+              aria-current={current ? "page" : undefined}
+              className={`block px-[34px] py-[18px] font-display text-[0.95rem] font-medium transition-colors hover:bg-sky/[0.1] hover:text-coral ${
+                current ? "text-coral" : "text-indigo-600"
+              }`}
+            >
+              {child.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
- * Mega panel, opened by hover (or keyboard focus): a photo feature card on the
- * left and icon links on the right. A short close delay lets the pointer travel
- * from the trigger. `quiet` keeps it shut after a menu link was clicked.
+ * Products follow the old site's mega menu: launched products with icons on an
+ * indigo column, upcoming ones with a "coming soon" stamp on a white column.
+ */
+function ProductsPanel({ items, locale, here, onNavigate, labels }: PanelProps & { labels: Labels }) {
+  const heading = "pb-4 font-display text-[1.05rem] font-semibold";
+  return (
+    <div className="grid w-[780px] grid-cols-2 overflow-hidden rounded-2xl shadow-[0_24px_60px_-24px_rgb(4_6_20/0.55)]">
+      <div className="bg-indigo-500 px-7 pb-5 pt-6">
+        <p className={`${heading} border-b border-white/15 text-white`}>{labels.liveProducts}</p>
+        <ul className="mt-2">
+          {items
+            .filter((c) => !c.upcoming)
+            .map((child) => {
+              const href = localePath(locale, child.href);
+              return (
+                <li key={child.href}>
+                  <Link
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={here === child.href ? "page" : undefined}
+                    className="group/item flex items-start gap-4 py-3"
+                  >
+                    <Icon
+                      name={PRODUCT_ICONS[child.href] ?? "plane"}
+                      strokeWidth={1.8}
+                      className="mt-0.5 size-8 shrink-0 text-fog/80 transition-colors duration-300 group-hover/item:text-sky-soft"
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-display text-[1.15rem] font-semibold leading-tight text-white transition-colors duration-300 group-hover/item:text-sky-soft group-aria-[current=page]/item:text-sky-soft">
+                        {child.label}
+                      </span>
+                      {child.desc && <span className="mt-1.5 block text-[0.8rem] leading-snug text-white/65">{child.desc}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+        </ul>
+      </div>
+      <div className="bg-white px-7 pb-5 pt-6">
+        <p className={`${heading} border-b border-ink-950/10 text-ink-950`}>{labels.upcomingProducts}</p>
+        <ul className="mt-3">
+          {items
+            .filter((c) => c.upcoming)
+            .map((child) => {
+              const href = localePath(locale, child.href);
+              return (
+                <li key={child.href}>
+                  <Link
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={here === child.href ? "page" : undefined}
+                    className="group/item flex items-center gap-3.5 py-2"
+                  >
+                    <span className="size-[60px] shrink-0 rounded-lg bg-snow p-0.5 transition-transform duration-300 group-hover/item:scale-105">
+                      <ComingSoonMark />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-display text-[1.1rem] font-semibold leading-tight text-indigo-600 transition-colors duration-300 group-hover/item:text-coral group-aria-[current=page]/item:text-coral">
+                        {child.label}
+                      </span>
+                      {child.desc && <span className="mt-1 block text-[0.8rem] leading-snug text-mist">{child.desc}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Dropdown, opened by hover (or keyboard focus). A short close delay lets the
+ * pointer travel from the trigger. `quiet` keeps it shut after a menu link was
+ * clicked.
  */
 function NavPanel({
   item,
   locale,
-  pathname,
+  here,
   quiet,
+  labels,
   onNavigate,
 }: {
   item: NavItem;
   locale: Locale;
-  pathname: string;
+  here?: string;
   quiet: boolean;
+  labels: Labels;
   onNavigate: (e: React.MouseEvent<HTMLElement>) => void;
 }) {
   const children = item.children ?? [];
-  const wide = children.length > 4;
+  const shared = { items: children, locale, here, onNavigate };
+  const products = children.some((c) => c.upcoming);
+  // the wide products menu is centred under its trigger, plain lists hang from its left edge
+  const place = products
+    ? "left-1/2 [translate:-50%_6px] group-has-[:focus-visible]/nav:[translate:-50%_0] group-hover/nav:[translate:-50%_0]"
+    : "left-0 [translate:0_6px] group-has-[:focus-visible]/nav:[translate:0_0] group-hover/nav:[translate:0_0]";
   return (
     <div
-      className={`invisible absolute left-1/2 top-full z-20 pt-4 opacity-0 transition-[opacity,visibility,translate] delay-150 duration-300 ease-[var(--ease-out-expo)] [translate:-50%_10px] group-has-[:focus-visible]/nav:visible group-has-[:focus-visible]/nav:opacity-100 group-has-[:focus-visible]/nav:delay-0 group-has-[:focus-visible]/nav:[translate:-50%_0] group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:delay-0 group-hover/nav:[translate:-50%_0] ${quiet ? "pointer-events-none invisible! opacity-0! delay-0!" : ""}`}
+      className={`invisible absolute top-full z-20 pt-3 opacity-0 transition-[opacity,visibility,translate] delay-150 duration-300 ease-[var(--ease-out-expo)] group-has-[:focus-visible]/nav:visible group-has-[:focus-visible]/nav:opacity-100 group-has-[:focus-visible]/nav:delay-0 group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:delay-0 ${place} ${quiet ? "pointer-events-none invisible! opacity-0! delay-0!" : ""}`}
     >
-      {/* caret */}
-      <span className="absolute left-1/2 top-[11px] z-10 size-3 -translate-x-1/2 rotate-45 rounded-[3px] border-l border-t border-white/10 bg-[#1e2346]" />
-      <div
-        className={`grid overflow-hidden rounded-[22px] border border-white/10 bg-[#1e2346]/[0.97] p-2 shadow-[0_40px_90px_-30px_rgb(4_6_20/0.95),0_0_0_1px_rgb(255_255_255/0.02)] backdrop-blur-xl ${
-          wide ? "w-[900px] grid-cols-[250px_1fr]" : "w-[640px] grid-cols-[230px_1fr]"
-        }`}
-      >
-        {item.feature && (
-          <Link
-            href={localePath(locale, item.href)}
-            onClick={onNavigate}
-            className="group/feat relative flex min-h-[270px] flex-col justify-end overflow-hidden rounded-2xl bg-[#141836] p-5"
-          >
-            <Image
-              src={item.feature.image}
-              alt=""
-              fill
-              sizes="250px"
-              className="object-cover object-[50%_18%] saturate-[0.9] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover/feat:scale-105"
-            />
-            {/* brand tint over the photo, then a solid base under the copy */}
-            <span className="absolute inset-0 bg-[linear-gradient(155deg,rgb(103_186_213/0.35),transparent_50%,rgb(255_90_95/0.25))] mix-blend-soft-light" />
-            <span className="absolute inset-0 bg-gradient-to-t from-[#141836] from-30% via-[#141836]/75 via-50% to-[#141836]/0 to-80%" />
-            <span className="relative [text-shadow:0_1px_12px_rgb(20_24_54/0.8)]">
-              <span className="block font-display text-[1.05rem] font-semibold leading-snug text-white">{item.feature.title}</span>
-              <span className="mt-1.5 block text-[0.8rem] leading-relaxed text-fog/85">{item.feature.text}</span>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-white">
-                {item.feature.cta}
-                <Icon name="arrowRight" className="size-3.5 transition-transform duration-500 group-hover/feat:translate-x-1" />
-              </span>
-            </span>
-          </Link>
-        )}
-
-        <ul className={`grid content-start gap-0.5 p-2 ${wide ? "grid-cols-2" : ""} ${item.feature ? "" : "col-span-2"}`}>
-          {children.map((child, i) => {
-            const href = localePath(locale, child.href);
-            const current = pathname === href;
-            return (
-              <li
-                key={child.href}
-                className="translate-y-1 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)] group-has-[:focus-visible]/nav:translate-y-0 group-has-[:focus-visible]/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:opacity-100"
-                style={{ transitionDelay: `${60 + i * 35}ms` }}
-              >
-                <Link
-                  href={href}
-                  onClick={onNavigate}
-                  aria-current={current ? "page" : undefined}
-                  className={`group/item flex items-center gap-3.5 rounded-xl p-3 transition-colors hover:bg-white/[0.06] ${current ? "bg-white/[0.05]" : ""}`}
-                >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-sky-soft transition-colors duration-300 group-hover/item:border-coral group-hover/item:bg-coral group-hover/item:text-white">
-                    <Icon name={NAV_ICONS[child.href] ?? "plane"} className="size-[18px]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.9rem] font-semibold text-white">{child.label}</span>
-                    {child.desc && <span className="mt-0.5 block text-[0.78rem] leading-snug text-fog/60">{child.desc}</span>}
-                  </span>
-                  <Icon
-                    name="arrowUpRight"
-                    className="size-4 shrink-0 -translate-x-1 text-fog/60 opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100"
-                  />
-                </Link>
-              </li>
-            );
-          })}
-          {wide && item.feature && children.length % 2 === 1 && (
-            <li
-              className="translate-y-1 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)] group-has-[:focus-visible]/nav:translate-y-0 group-has-[:focus-visible]/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:opacity-100"
-              style={{ transitionDelay: `${60 + children.length * 35}ms` }}
-            >
-              <Link
-                href={localePath(locale, item.href)}
-                onClick={onNavigate}
-                className="group/item flex h-full items-center justify-between gap-3 rounded-xl border border-dashed border-white/15 p-3 pl-4 text-[0.9rem] font-semibold text-white transition-colors hover:border-coral hover:bg-coral/10"
-              >
-                {item.feature.cta}
-                <Icon name="arrowRight" className="size-4 transition-transform duration-300 group-hover/item:translate-x-1" />
-              </Link>
-            </li>
-          )}
-        </ul>
-      </div>
+      {products ? <ProductsPanel {...shared} labels={labels} /> : <PanelGroup {...shared} />}
     </div>
   );
 }
@@ -197,10 +257,10 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
     e.currentTarget.blur();
   };
 
-  const isActive = (href: string) => {
-    const full = localePath(locale, href);
-    return pathname === full || pathname.startsWith(`${full}/`);
-  };
+  // compare app paths: product and news pages sit outside their list page's public URL
+  const here = pageOf(pathname)?.path;
+  const isActive = (href: string) => here !== undefined && (here === href || here.startsWith(`${href}/`));
+
 
   // Header state follows scroll direction
   useEffect(() => {
@@ -256,7 +316,7 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
             <Link href={localePath(locale)} className="relative z-10 flex shrink-0 items-center" aria-label="AirviaTech">
               <Image
                 src="/images/brand/logo-light.png"
-                alt="AirviaTech — Wings of Technology"
+                alt="AirviaTech, Wings of Technology"
                 width={2787}
                 height={795}
                 loading="eager"
@@ -289,8 +349,9 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
                       <NavPanel
                         item={item}
                         locale={locale}
-                        pathname={pathname}
+                        here={here}
                         quiet={quiet === item.href}
+                        labels={labels}
                         onNavigate={navigate(item.href)}
                       />
                     )}
@@ -366,20 +427,41 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
                       openSub === item.href ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                     }`}
                   >
-                    <ul className="overflow-hidden">
-                      {item.children.map((child) => (
-                        <li key={child.href}>
-                          <Link
-                            href={localePath(locale, child.href)}
-                            onClick={() => setOpen(false)}
-                            className="block py-2.5 pl-9 text-lg text-fog/80 hover:text-white"
-                          >
-                            {child.label}
-                          </Link>
-                        </li>
+                    <div className="overflow-hidden">
+                      {(item.children.some((c) => c.upcoming)
+                        ? [
+                            { key: "live", label: labels.liveProducts, list: item.children.filter((c) => !c.upcoming) },
+                            { key: "soon", label: labels.upcomingProducts, list: item.children.filter((c) => c.upcoming) },
+                          ]
+                        : [{ key: "all", label: "", list: item.children }]
+                      ).map((group) => (
+                        <div key={group.key} className="pb-1">
+                          {group.label && (
+                            <p
+                              className={`pb-1 pl-9 pt-2 font-mono text-[0.66rem] uppercase tracking-[0.18em] ${
+                                group.key === "soon" ? "text-coral-soft" : "text-mist"
+                              }`}
+                            >
+                              {group.label}
+                            </p>
+                          )}
+                          <ul>
+                            {group.list.map((child) => (
+                              <li key={child.href}>
+                                <Link
+                                  href={localePath(locale, child.href)}
+                                  onClick={() => setOpen(false)}
+                                  className={`block py-2.5 pl-9 text-lg hover:text-white ${child.upcoming ? "text-fog/60" : "text-fog/80"}`}
+                                >
+                                  {child.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
-                      <li className="h-4" />
-                    </ul>
+                      <div className="h-3" />
+                    </div>
                   </div>
                 )}
               </li>
@@ -390,7 +472,6 @@ export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]
                 onClick={() => setOpen(false)}
                 className="flex items-baseline gap-4 py-5 font-display text-3xl font-semibold tracking-tight text-coral"
               >
-                <span className="font-mono text-xs text-mist">0{nav.length + 1}</span>
                 {labels.contact}
               </Link>
             </li>
